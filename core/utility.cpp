@@ -1204,7 +1204,7 @@ Value Utility::lshift(const Value& left, const Value& right) {
                 
                 auto l = left.getNumericValue<t>();
                 auto r = right.getNumericValue<t>();
-                return Value::createNumberWithType(static_cast<int64_t>(l) << static_cast<int64_t(r), NumericType::INT64);
+                return Value::createNumberWithType(static_cast<int64_t>(l) << static_cast<int64_t>(r), NumericType::INT64);
             });
         } else throw std::runtime_error("Cannot perform a bitwise left shift operation between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " << " + numberValue2string(right) + ")");
     } else {
@@ -1240,7 +1240,12 @@ Value Utility::pow(const Value& left, const Value& right) {
                 
                 auto l = left.getNumericValue<t>();
                 auto r = right.getNumericValue<t>();
-                return Value::createNumberWithType(boost::multiprecision::pow(l, r), T);
+
+                if constexpr (std::is_arithmetic_v<t>) {
+                    return Value::createNumberWithType(static_cast<t>(std::pow(l, r)), T);
+                } else {
+                    return Value::createNumberWithType(boost::multiprecision::pow(l, r), T);
+                }
             });
         } else throw std::runtime_error("Cannot raise " + left.numericTypeString() + " to the power of " + right.numericTypeString() + " (" + numberValue2string(left) + " ** " + numberValue2string(right) + ")");
     } else {
@@ -1258,7 +1263,17 @@ Value Utility::fmod(const Value& left, const Value& right) {
                 
                 auto l = left.getNumericValue<t>();
                 auto r = right.getNumericValue<t>();
-                return Value::createNumberWithType(boost::multiprecision::fmod(l, r), T);
+
+                if constexpr (std::is_integral_v<t>) {
+                    if (r == 0) {
+                        throw std::runtime_error("Division by zero in fmod");
+                    }
+                    return Value::createNumberWithType(static_cast<t>(l % r), T);
+                } else if constexpr (std::is_floating_point_v<t>) {
+                    return Value::createNumberWithType(static_cast<t>(std::fmod(l, r)), T);
+                } else {
+                    return Value::createNumberWithType(boost::multiprecision::fmod(l, r), T);
+                }
             });
         } else throw std::runtime_error("Cannot calculate the remainder (fmod) of the division between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " % " + numberValue2string(right) + ")");
     } else {
