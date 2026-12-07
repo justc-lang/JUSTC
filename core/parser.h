@@ -352,6 +352,28 @@ using NumericTypeMap = std::tuple<
 template <NumericType E>
 using JUSTC_number_t = std::tuple_element_t<static_cast<std::size_t>(E), NumericTypeMap>;
 
+template <typename Func, std::size_t... Is>
+decltype(auto) dispatchNumericTypeImpl(NumericType type, Func&& func, std::index_sequence<Is...>) {
+    using ReturnType = decltype(func(std::integral_constant<NumericType, static_cast<NumericType>(0)>{}));
+    ReturnType result{};
+    
+    bool matched = ((static_cast<std::size_t>(type) == Is ? (
+        result = func(std::integral_constant<NumericType, static_cast<NumericType>(Is)>{}), 
+        true
+    ) : false) || ...);
+
+    if (!matched) {
+        throw std::runtime_error("Unsupported NumericType");
+    }
+    return result;
+}
+
+template <typename Func>
+decltype(auto) dispatchNumericType(NumericType type, Func&& func) {
+    constexpr std::size_t count = std::tuple_size_v<NumericTypeMap>;
+    return dispatchNumericTypeImpl(type, std::forward<Func>(func), std::make_index_sequence<count>{});
+}
+
 struct NumericValue {
     NumericType type;
     double value;
