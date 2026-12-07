@@ -82,8 +82,8 @@ const monacoJUSTClang = {
                 [/0[xX][0-9a-fA-F_]+(B|b|)/, 'number.hex'],
                 [/0[bB][01_]+(B|b|)/, 'number.binary'],
                 [/0[oO][0-7_]+(B|b|)/, 'number.octal'],
-                [/\d[\d_]*([\.,]\d[\d_]*)?([eE][+-]?\d[\d_]*)?(B|b|)/, 'number'],
-                [/[\.,]\d(B|b|)/, 'number'],
+                [/\d[\d_]*([\.,]\d[\d_]*)?([eE][+-]?\d[\d_]*)?(y|s|i|l|z|t|w|g|Y|S|u|L|Z|T|W|G|c|C|v|V|k|K|j|J|h|b|f|d|q|o|p|m|n|r|)/, 'number'],
+                [/[\.,]\d(y|s|i|l|z|t|w|g|Y|S|u|L|Z|T|W|G|c|C|v|V|k|K|j|J|h|b|f|d|q|o|p|m|n|r|)/, 'number'],
 
                 [/@builtinFunctions(?=\s*\()/, 'type.identifier'],
 
@@ -479,6 +479,8 @@ monacoScript.onload = function() {
 
         document.documentElement.setAttribute('justc','');
         window.JUSTC_MonacoEditor = editor;
+        
+        monaco.editor.setTheme('vs-dark');
     });
 };
 
