@@ -50,6 +50,7 @@ SOFTWARE.
 #include <optional>
 #include <boost/multiprecision/cpp_bin_float.hpp>
 #include <boost/math/constants/constants.hpp>
+#include <tuple>
 
 #ifdef _MSC_VER
     #define JUSTC_HAS_INT128 0
@@ -320,6 +321,36 @@ enum class NumericType : uint8_t {
     FLOAT16 = 22,
     BFLOAT16 = 23,
 };
+
+using NumericTypeMap = std::tuple<
+    double,
+    float,
+    double,
+    long double,
+    float128_t,
+    int8_t,
+    int16_t,
+    int32_t,
+    int64_t,
+    int64_t,
+    uint8_t,
+    uint16_t,
+    uint32_t,
+    uint64_t,
+    uint64_t,
+    uint8_t,
+    uint16_t,
+    uint32_t,
+    uint64_t,
+    float256_t,
+    float512_t,
+    float1024_t,
+    float16_t,
+    bfloat16_t
+>;
+
+template <NumericType E>
+using JUSTC_number_t = std::tuple_element_t<static_cast<std::size_t>(E), NumericTypeMap>;
 
 struct NumericValue {
     NumericType type;

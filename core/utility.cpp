@@ -43,6 +43,8 @@ SOFTWARE.
 #ifdef __EMSCRIPTEN__
 #include "utility.emscripten.h"
 #endif
+#include <boost/multiprecision/cpp_bin_float.hpp>
+#include <boost/multiprecision/cpp_bin_float/transcendental.hpp>
 
 std::string Utility::numberValue2string(const Value& value) {
     if (static_cast<bool>(value.numeric_data)) {
@@ -1039,6 +1041,167 @@ INSTANTIATE_BIT_CAST(int64_t,  int64_t)
 #undef INSTANTIATE_BIT_CAST
 
 uint64_t Utility::checkPointer(const Value& val) {
-    if (val.type != DataType::POINTER) throw std::runtime_error("Expected pointer.");
+    if (val.type != DataType::POINTER) throw std::runtime_error("Expected pointer");
     return val.getNumericValue<uint64_t>();
+}
+
+Value Utility::add(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(l + r, lt);
+        } else throw std::runtime_error("Cannot add " + right.numericTypeString() + " to " + left.numericTypeString() + " (" + numberValue2string(left) + " + " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(left.toNumber() + right.toNumber());
+    }
+}
+Value Utility::sub(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(l - r, lt);
+        } else throw std::runtime_error("Cannot subtract " + right.numericTypeString() + " from " + left.numericTypeString() + " (" + numberValue2string(left) + " - " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(left.toNumber() - right.toNumber());
+    }
+}
+Value Utility::mul(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(l * r, lt);
+        } else throw std::runtime_error("Cannot multiply " + left.numericTypeString() + " by " + right.numericTypeString() + " (" + numberValue2string(left) + " * " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(left.toNumber() * right.toNumber());
+    }
+}
+Value Utility::div(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(l / r, lt);
+        } else throw std::runtime_error("Cannot divide " + left.numericTypeString() + " by " + right.numericTypeString() + " (" + numberValue2string(left) + " / " + numberValue2string(right) + ")");
+    } else {
+        Value result;
+        double divisor = right.toNumber();
+        if (divisor == 0) {
+            result.type = DataType::INFINITE;
+            result.name = "infinity";
+        } else {
+            result = Value::createNumber(left.toNumber() / divisor);
+        }
+        return result;
+    }
+}
+Value Utility::xor_(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(static_cast<int64_t>(l) ^ static_cast<int64_t>(r), NumericType::INT64);
+        } else throw std::runtime_error("Cannot perform a bitwise XOR operation between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " ^ " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(static_cast<double>(static_cast<int>(left.toNumber()) ^ static_cast<int>(right.toNumber())));
+    }
+}
+Value Utility::and_(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(static_cast<int64_t>(l) & static_cast<int64_t>(r), NumericType::INT64);
+        } else throw std::runtime_error("Cannot perform a bitwise AND operation between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " & " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(static_cast<double>(static_cast<int>(left.toNumber()) & static_cast<int>(right.toNumber())));
+    }
+}
+Value Utility::or_(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(static_cast<int64_t>(l) | static_cast<int64_t>(r), NumericType::INT64);
+        } else throw std::runtime_error("Cannot perform a bitwise OR operation between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " | " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(static_cast<double>(static_cast<int>(left.toNumber()) | static_cast<int>(right.toNumber())));
+    }
+}
+Value Utility::not_(const Value& val) {
+    if (static_cast<bool>(val.numeric_data)) {
+        NumericType t = val.getNumericType();
+        auto n = val.getNumericValue<JUSTC_number_t<t>>();
+        return Value::createNumberWithType(~static_cast<int64_t>(n), NumericType::INT64);
+    } else {
+        return Value::createNumber(static_cast<double>(~static_cast<int>(val.toNumber())));
+    }
+}
+Value Utility::lshift(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(static_cast<int64_t>(l) << static_cast<int64_t>(r), NumericType::INT64);
+        } else throw std::runtime_error("Cannot perform a bitwise left shift operation between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " << " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(static_cast<double>(static_cast<int>(left.toNumber()) << static_cast<int>(right.toNumber())));
+    }
+}
+Value Utility::rshift(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(static_cast<int64_t>(l) >> static_cast<int64_t>(r), NumericType::INT64);
+        } else throw std::runtime_error("Cannot perform a bitwise right shift operation between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " >> " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(static_cast<double>(static_cast<int>(left.toNumber()) >> static_cast<int>(right.toNumber())));
+    }
+}
+Value Utility::pow(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(boost::multiprecision::pow(l, r), lt);
+        } else throw std::runtime_error("Cannot raise " + left.numericTypeString() + " to the power of " + right.numericTypeString() + " (" + numberValue2string(left) + " ** " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(std::pow(left.toNumber(), right.toNumber()));
+    }
+}
+Value Utility::fmod(const Value& left, const Value& right) {
+    if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
+        NumericType lt = left.getNumericType();
+        NumericType rt = right.getNumericType();
+        if (lt == rt) {
+            auto l = left.getNumericValue<JUSTC_number_t<lt>>();
+            auto r = right.getNumericValue<JUSTC_number_t<rt>>();
+            return Value::createNumberWithType(boost::multiprecision::fmod(l, r), lt);
+        } else throw std::runtime_error("Cannot calculate the remainder (fmod) of the division between " + left.numericTypeString() + " and " + right.numericTypeString() + " (" + numberValue2string(left) + " % " + numberValue2string(right) + ")");
+    } else {
+        return Value::createNumber(std::fmod(left.toNumber(), right.toNumber()));
+    }
 }
