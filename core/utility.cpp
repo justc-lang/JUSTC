@@ -1047,8 +1047,8 @@ uint64_t Utility::checkPointer(const Value& val) {
 
 Value Utility::add(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1060,8 +1060,8 @@ Value Utility::add(const Value& left, const Value& right) {
 }
 Value Utility::sub(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1073,8 +1073,8 @@ Value Utility::sub(const Value& left, const Value& right) {
 }
 Value Utility::mul(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1086,8 +1086,8 @@ Value Utility::mul(const Value& left, const Value& right) {
 }
 Value Utility::div(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1107,8 +1107,8 @@ Value Utility::div(const Value& left, const Value& right) {
 }
 Value Utility::xor_(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1120,8 +1120,8 @@ Value Utility::xor_(const Value& left, const Value& right) {
 }
 Value Utility::and_(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1133,8 +1133,8 @@ Value Utility::and_(const Value& left, const Value& right) {
 }
 Value Utility::or_(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1146,7 +1146,7 @@ Value Utility::or_(const Value& left, const Value& right) {
 }
 Value Utility::not_(const Value& val) {
     if (static_cast<bool>(val.numeric_data)) {
-        NumericType t = val.getNumericType();
+        const NumericType t = val.getNumericType();
         auto n = val.getNumericValue<JUSTC_number_t<t>>();
         return Value::createNumberWithType(~static_cast<int64_t>(n), NumericType::INT64);
     } else {
@@ -1155,8 +1155,8 @@ Value Utility::not_(const Value& val) {
 }
 Value Utility::lshift(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1168,8 +1168,8 @@ Value Utility::lshift(const Value& left, const Value& right) {
 }
 Value Utility::rshift(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1181,8 +1181,8 @@ Value Utility::rshift(const Value& left, const Value& right) {
 }
 Value Utility::pow(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
@@ -1194,8 +1194,8 @@ Value Utility::pow(const Value& left, const Value& right) {
 }
 Value Utility::fmod(const Value& left, const Value& right) {
     if (static_cast<bool>(left.numeric_data) || static_cast<bool>(right.numeric_data)) {
-        NumericType lt = left.getNumericType();
-        NumericType rt = right.getNumericType();
+        const NumericType lt = left.getNumericType();
+        const NumericType rt = right.getNumericType();
         if (lt == rt) {
             auto l = left.getNumericValue<JUSTC_number_t<lt>>();
             auto r = right.getNumericValue<JUSTC_number_t<rt>>();
