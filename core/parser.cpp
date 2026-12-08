@@ -8121,8 +8121,19 @@ Value Parser::parseFunctionDeclaration(bool doExecute, std::string funcName, boo
     return result;
 }
 
+bool Parser::canCall(const DataType& t) {
+    switch (t) {
+        case DataType::FUNCTION:
+        case DataType::STRUCT:
+        case DataType::CLASS:
+        case DataType::ENUM:
+        case DataType::LAZY:
+            return true;
+        default: return false;
+    }
+}
 Value Parser::callFunction(const Value& function, const std::vector<Value>& args, size_t startPos, bool doExecute) {
-    if (function.type != DataType::FUNCTION && function.type != DataType::STRUCT && function.type != DataType::CLASS && function.type != DataType::ENUM) {
+    if (!canCall(funciton.type)) {
         throw std::runtime_error("Cannot call non-function value at " + Utility::position(startPos, input));
     } else if (!doExecute) {
         return onExecDisabled(startPos, function.name);
@@ -8841,7 +8852,7 @@ std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const
 
         auto it = obj.properties.find(propName);
         if (it != obj.properties.end()) {
-            return vp(lazy(it->second), requestAccess);
+            return vp(it->second, requestAccess);
         }
 
         auto& parserVars = obj.object_context->variables;
@@ -8873,7 +8884,7 @@ std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const
     } else if (Utility::checkObject(obj)) {
         auto it = obj.properties.find(propName);
         if (it != obj.properties.end()) {
-            return vp(lazy(it->second), requestAccess);
+            return vp(it->second, requestAccess);
         }
 
         auto itM = typeMethods[obj.type].find(propName);
@@ -9334,7 +9345,7 @@ void Parser::setLocal(uint64_t scope, const std::string& name, const Value& valu
         localConstVars[scope][name] = isConst;
     }
 }
-Value Parser::getLocal(uint64_t scope, const std::string& name) const {
+Value Parser::getLocal(uint64_t scope, const std::string& name) {
     auto it = localScopes.find(scope);
     if (it != localScopes.end()) {
         auto varIt = it->second.find(name);
@@ -9592,18 +9603,18 @@ Value::Property Parser::v2p(const Value& value, const Access& access, const Valu
 }
 
 Value Parser::v(const Value& value, const Access& requestAccess) { // value
-    return value;
+    return lazy(value);
 }
 Value Parser::v(const Value::Property& value, const Access& requestAccess) { // value
-    return p2v(value, requestAccess);
+    return lazy(p2v(value, requestAccess));
 }
 
 std::pair<Value, Value::Property> Parser::vp(const Value& value, const Access& requestAccess) { // value & property
     Value::Property empty(value, Access::READ_WRITE);
-    return {value, empty};
+    return {lazy(value), empty};
 }
 std::pair<Value, Value::Property> Parser::vp(const Value::Property& value, const Access& requestAccess) { // value & property
-    return {p2v(value, requestAccess), value};
+    return {lazy(p2v(value, requestAccess)), value};
 }
 
 Value::Property Parser::p(const Value& value) { // property

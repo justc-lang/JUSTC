@@ -1394,6 +1394,7 @@ private:
 
     Value parseFunctionDeclaration(bool doExecute, std::string funcName = "anonymous", bool requireName = true);
     Value emptyJUSTC();
+    bool canCall(const DataType& t);
 
     Value parseCondition(bool doExecute, bool wasIsolated = false, bool skip_ = false);
     Value i2v(Value fromIsolated);
@@ -1490,7 +1491,7 @@ private:
     void enterScope();
     void exitScope();
     void setLocal(uint64_t scope, const std::string& name, const Value& value, bool isConst = false);
-    Value getLocal(uint64_t scope, const std::string& name) const;
+    Value getLocal(uint64_t scope, const std::string& name);
     bool hasLocal(uint64_t scope, const std::string& name) const;
     bool isLocalConst(uint64_t scope, const std::string& name) const;
     Value resolveVariableValueWithScopes(const std::string& varName, const bool unknownIsString);
