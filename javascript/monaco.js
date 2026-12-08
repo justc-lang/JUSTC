@@ -18,7 +18,7 @@ const monacoJUSTClang = {
             "for", "while", "lambda", "from", "options",
             "struct", "set", "to", "extends", "await",
             "async", "try", "catch", "finally", "enum",
-            "throw", "this",
+            "throw", "this", "lazy",
 
             "is", "isn't", "isif", "then", "elseif", "else",
             "isifn't", "elseifn't", "then't", "elsen't",
