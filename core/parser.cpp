@@ -2447,7 +2447,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isLazy = true;
         }
-        return parseVariableDeclaration(doExecute, true, isLocal, isLazy);
+        return parseVariableDeclaration(doExecute, true, isLocal, false, isLazy);
     } else if (match("keyword", "var") && !isJSONArray) {
         advance();
         bool isLocal = false;
@@ -2471,7 +2471,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isLazy = true;
         }
-        return parseVariableDeclaration(doExecute, false, isLocal, isLazy);
+        return parseVariableDeclaration(doExecute, false, isLocal, false, isLazy);
     } else if (match("keyword", "global") && !isJSONArray) {
         advance();
         bool isConst = false;
@@ -2507,7 +2507,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isLazy = true;
         }
-        return parseVariableDeclaration(doExecute, isConst, true, isLazy);
+        return parseVariableDeclaration(doExecute, isConst, true, false, isLazy);
     } else if (match("keyword", "set") && !isJSONArray) {
         advance();
         ASTNode set("SET", currentToken().value, currentToken().start);
@@ -2532,7 +2532,7 @@ ASTNode Parser::parseStatement(bool doExecute) {
             advance();
             isConst = true;
         }
-        return isGlobal ? parseGlobal(doExecute, isConst, true) : parseVariableDeclaration(doExecute, isConst, isLocal, true);
+        return isGlobal ? parseGlobal(doExecute, isConst, true) : parseVariableDeclaration(doExecute, isConst, isLocal, isGlobal, true);
     } else {
         return parseCommand(doExecute);
     }
