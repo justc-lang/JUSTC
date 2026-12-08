@@ -1437,7 +1437,7 @@ Parser::Parser(
     mathProperties["4"]     = Value::createNumberWithType(Math::PI_MINUS_THREE, NumericType::FLOAT1024);
     mathProperties["5"]     = Value::createNumberWithType(Math::FOUR_MINUS_PI, NumericType::FLOAT1024);
     mathProperties["6"]     = Value::createNumberWithType(Math::PI_POW_E, NumericType::FLOAT1024);
-    mathProperties["7"]     = Value::createNumberWithType(Math::LOG_PI, NumericType::FLOAT1024);
+    mathProperties["7"]     = Value::createNumberWithType(Math::SQRT_E, NumericType::FLOAT1024);
     mathProperties["8"]     = Value::createNumberWithType(Math::PI_SQUARED, NumericType::FLOAT1024);
     mathProperties["9"]     = Value::createNumberWithType(Math::PI_SQUARED_DIV_SIX, NumericType::FLOAT1024);
     mathProperties["-"]     = Value::createNumberWithType(Math::PI_CUBED, NumericType::FLOAT1024);
