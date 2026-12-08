@@ -234,7 +234,7 @@ public:
     inline static const float1024_t PI_MINUS_THREE = boost::math::constants::pi_minus_three<float1024_t>();                                 // π-3
     inline static const float1024_t FOUR_MINUS_PI = boost::math::constants::four_minus_pi<float1024_t>();                                   // 4-π
     inline static const float1024_t PI_POW_E = boost::math::constants::pi_pow_e<float1024_t>();                                             // πᵉ
-    inline static const float1024_t LOG_PI = boost::math::constants::log_pi<float1024_t>();                                                 // ln(π)
+ // inline static const float1024_t LOG_PI = boost::math::constants::log_pi<float1024_t>();                                                 // ln(π)
     inline static const float1024_t PI_SQUARED = boost::math::constants::pi_sqr<float1024_t>();                                             // π²
     inline static const float1024_t PI_SQUARED_DIV_SIX = boost::math::constants::pi_sqr_div_six<float1024_t>();                             // π²/6
     inline static const float1024_t PI_CUBED = boost::math::constants::pi_cubed<float1024_t>();                                             // π³
