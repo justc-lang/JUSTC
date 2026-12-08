@@ -8133,7 +8133,7 @@ bool Parser::canCall(const DataType& t) {
     }
 }
 Value Parser::callFunction(const Value& function, const std::vector<Value>& args, size_t startPos, bool doExecute) {
-    if (!canCall(funciton.type)) {
+    if (!canCall(function.type)) {
         throw std::runtime_error("Cannot call non-function value at " + Utility::position(startPos, input));
     } else if (!doExecute) {
         return onExecDisabled(startPos, function.name);
