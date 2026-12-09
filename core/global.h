@@ -633,6 +633,10 @@ inline uint64_t setPointer_(const uint64_t& id, const std::string& name, const V
     }
 }
 
+inline void clearLazy_() {
+    GlobalContext::getInstance().clearLazy();
+}
+
 inline void cleanupGlobal() {
     clearGlobals_();
     GlobalContext::getInstance().resetRootCounter();
@@ -674,10 +678,6 @@ inline Value getLazy_(const uint64_t& id, const std::string& hex = "(unknown)") 
 
 inline void freeLazy_(const uint64_t& id) {
     GlobalContext::getInstance().freeLazy(id);
-}
-
-inline void clearLazy_() {
-    GlobalContext::getInstance().clearLazy();
 }
 
 inline uint64_t setLazy_(const uint64_t& id, const std::string& name, const Value& value) {
