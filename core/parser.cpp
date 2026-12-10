@@ -1679,7 +1679,12 @@ ParseResult Parser::parse(bool doExecute) {
                 size_t originalPos = position;
                 size_t start_ = optimizedTokens.size();
 
-                if (match("string") || match("number") || match("string_i") || match("string_ri")) {
+                if (match("identifier") && (peekToken().type == "." || peekToken().type == ":" || peekToken().type == "(")) {
+                    ast.push_back(ASTNode("EXPRESSION"));
+                    parseExpression(doExecute);
+                    skipCommas();
+                    continue;
+                } else if (match("string") || match("number") || match("string_i") || match("string_ri")) {
                     isIdentifier = false;
                     Value exprValue = parseExpression(doExecute, true);
                     identifier = exprValue.toString();
@@ -1816,12 +1821,14 @@ ParseResult Parser::parse(bool doExecute) {
             } else if (position == 0 || (
                 tokens[position - 1].type == "," || tokens[position - 1].type == ";"
             )) {
+                ast.push_back(ASTNode("EXPRESSION"));
                 try {
                     parseExpression(doExecute);
                 } catch (...) {
                     throw std::runtime_error("Unexpected token \"" + currentToken().value + "\" at " + Utility::position(currentToken().start, input));
                 }
             } else if (match("(")) {
+                ast.push_back(ASTNode("EXPRESSION"));
                 parseExpression(doExecute);
             } else throw std::runtime_error("Unexpected token \"" + currentToken().value + "\" at " + Utility::position(currentToken().start, input));
 
