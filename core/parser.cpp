@@ -2543,7 +2543,7 @@ ASTNode Parser::parseGlobal(bool doExecute, bool constant, bool lazy) {
     ASTNode global("GLOBAL", currentToken().value, currentToken().start);
     if (match("keyword", "function") || match("keyword", "isolated")) {
         if (isCompileTime && lazy) {
-            std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(startPos, input) + "  will be evaluated immediately") << std::endl;
+            std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(currentToken().start, input) + "  will be evaluated immediately") << std::endl;
         }
         Value funcValue = parseFunctionDeclaration(doExecute);
         global.identifier = funcValue.name;
@@ -2557,7 +2557,7 @@ ASTNode Parser::parseGlobal(bool doExecute, bool constant, bool lazy) {
         }
     } else if (match("keyword", "struct") || match("keyword", "class") || match("keyword", "enum")) {
         if (isCompileTime && lazy) {
-            std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(startPos, input) + "  will be evaluated immediately") << std::endl;
+            std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(currentToken().start, input) + "  will be evaluated immediately") << std::endl;
         }
         Value structVal = parseStructDeclaration(doExecute);
         global.identifier = structVal.name;
@@ -2693,7 +2693,7 @@ void Parser::skipExpression() {
 ASTNode Parser::parseVariableDeclaration(bool doExecute, bool constant, bool local, bool global, bool lazy_) {
     bool lazy = lazy_ && !isCompileTime;
     if (isCompileTime && lazy_) {
-        std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(startPos, input) + " will be evaluated immediately") << std::endl;
+        std::cout << makeCompilerError("Compile-time expressions cannot be lazy-evaluated. The expression at " + Utility::position(currentToken().start, input) + " will be evaluated immediately") << std::endl;
     }
 
     std::string cpptype = DEFAULT_CPP_TYPE;
