@@ -4,10 +4,10 @@ const JUSTCWASM = require('./justc.node.js');
     console.log(typeof JUSTC, JUSTC, typeof JUSTC.initialize);
     JUSTC.initialize().then(()=>{
         JUSTC.execute(`
-            a is 123,
-            b is a + 123,
-            c : string = l<example>,
-            d = math.random().
+            local a is 123,
+            local b is a + 123,
+            local c : string = l<example>,
+            local d = math.random().
         `).then((result)=>{
             console.log(JSON.stringify(result))
         })
