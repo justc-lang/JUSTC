@@ -138,7 +138,7 @@ bool buildStandalone(const std::string& outExePath, const std::string& code) {
     std::memcpy(footer.magic, MAGIC, sizeof(MAGIC));
     dst.write(reinterpret_cast<const char*>(&footer), sizeof(Footer));
 
-    if (!file.good()) {
+    if (!dst.good()) {
         throwError("Error occurred while writing to file: " + outExePath);
     }
 
