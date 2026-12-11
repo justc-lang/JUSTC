@@ -231,14 +231,14 @@ $COMPRESSION_FLAGS \
 -Wl,-u,scalbnl"
 
 WEB_FLAGS="-s ENVIRONMENT=web,worker \
--s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau']"
+-s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau','emscripten_sleep']"
 WEB_OUTPUT="javascript/$SAFE_DIR/justc.core.js"
 WEB_OUTPUT_EXCLUDE_LUAU="javascript/$SAFE_DIR/justc_noluau.core.js"
 WEB_OUTPUT_EXCLUDE_JUSTB="javascript/$SAFE_DIR/justc_nojustb.core.js"
 WEB_OUTPUT_EXCLUDE_JUSTB_LUAU="javascript/$SAFE_DIR/justc_min.core.js"
 
 NODE_FLAGS="-s ENVIRONMENT=node \
--s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close']"
+-s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','emscripten_sleep']"
 NODE_OUTPUT="javascript_output/$SAFE_DIR/justc.node.js"
 NODE_OUTPUT_EXCLUDE_LUAU="javascript_output/$SAFE_DIR/justc_noluau.node.js"
 NODE_OUTPUT_EXCLUDE_JUSTB="javascript_output/$SAFE_DIR/justc_nojustb.node.js"
