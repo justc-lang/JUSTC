@@ -534,10 +534,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Move just.config.js file to the root directory and copy javascript/core.js to javascript/core.txt and copy javascript/index.d.ts to javascript/index.d.txt and rename javascript/cli.js to javascript/cli.js.txt
         run: mv javascript/just.config.js just.config.js && cp javascript/core.js javascript/core.txt && cp javascript/index.d.ts javascript/index.d.txt && mv javascript/cli.js javascript/cli.js.txt
-      - name: Compress core.js with Just an Ultimate Site Tool
-        uses: js-just/_just@main
-        with:
-          path: javascript
       - name: Cache Emscripten SDK and dependencies
         uses: actions/cache@v4
         with:
@@ -596,6 +592,10 @@ jobs:
       - name: Copy LICENSE and README.md
         if: github.event_name != 'schedule'
         run: cp LICENSE javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/LICENSE && cp README.md javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/README.md
+      - name: Compress with Just an Ultimate Site Tool
+        uses: js-just/_just@main
+        with:
+          path: javascript_output
       - name: Upload compiled files
         if: github.event_name != 'schedule'
         uses: actions/upload-artifact@v4
