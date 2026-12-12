@@ -49,11 +49,11 @@
                     alert(outstr);
                 }
             }
-            function run(func) {
+            async function run(func) {
                 const input = code();
                 if (!input || input.length < 1) return;
                 try {
-                    const output = JUSTC[func](input);
+                    const output = await JUSTC[func](input);
                     out(typeof output === "object" ? JSON.stringify(output) : String(output));
                 } catch (err) {
                     alert("Error: "+err);
