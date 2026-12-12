@@ -230,7 +230,7 @@ COMMON_FLAGS="-s EXPORTED_FUNCTIONS=[\"_malloc\",\"_free\",\"_registerFunction\"
 -std=c++17 \
 -s DISABLE_EXCEPTION_CATCHING=0 \
 -s EXPORT_NAME='__justc__' \
--s ASSERTIONS=1 \
+-s ASSERTIONS=0 \
 -s ASYNCIFY=1 \
 -s FETCH=1 \
 -O3 \
