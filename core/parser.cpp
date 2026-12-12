@@ -1513,6 +1513,11 @@ Parser::Parser(
     memoryProperties["pointers"] = builtinObjectFunction("memory.pointers");
     builtinObject("memory", memoryProperties);
 
+    Value isCompileTimeValue = Value::createBoolean(isCompileTime || parsertype == ParserType::OPTIMIZE);
+    isCompileTimeValue.name = "isCompileTime";
+    variables["isCompileTime"] = isCompileTimeValue;
+    constVars["isCompileTime"] = true;
+
     builtinClasses();
 }
 
@@ -9146,7 +9151,7 @@ bool Parser::isBuiltinFunction(const std::string& name) {
 void Parser::handleBuiltinVariableAssignment(const std::string& name, const Value& value, size_t startPos) {
     if (name == "charType") {
         updateCharType(lazy(value).toString(), startPos);
-    } else if (name == "JUSTC") {
+    } else {
         throw std::runtime_error("Attempt to redefine readonly built-in variable \"" + name + "\" at " + Utility::position(startPos, input));
     }
 }

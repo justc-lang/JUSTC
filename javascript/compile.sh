@@ -199,7 +199,7 @@ if [ ! -f "third-party/promise-cpp/include/promise-cpp/promise.hpp" ]; then
     echo "::endgroup::"
 fi
 
-SOURCE_FILES="core/entry/jsapi.cpp core/lexer.cpp core/parser.cpp core/parser/json.cpp core/serializer/json.cpp core/keywords.cpp \
+SOURCE_FILES="core/entry/wasm.cpp core/lexer.cpp core/parser.cpp core/parser/json.cpp core/serializer/json.cpp core/keywords.cpp \
 core/fetch.cpp core/serializer/xml.cpp core/serializer/yaml.cpp core/utility.cpp core/import.cpp core/built-in/http/http.cpp \
 core/built-in/math/math.cpp core/built-in/binary/binary.cpp core/built-in/string/string.cpp core/unicode.cpp core/builtins.cpp core/serializer/justo.cpp \
 core/parser/justo.cpp core/cpptypes.cpp core/justb.cpp core/compiler/justb.cpp core/loader/justb.cpp core/built-in/compression/compression.cpp"
@@ -551,7 +551,7 @@ mkdir -p $JSOUT_DIR/JUSTC/javascript
 srcfile=$JSOUT_DIR/JUSTC/index.json
 echo "[" > $srcfile
 
-SOURCE_FILES+=" core/entry/cli.cpp core/lexer.h core/parser.h core/parser/json.hpp core/serializer/json.hpp core/keywords.h core/fetch.h core/version.h core/json.hpp \
+SOURCE_FILES+=" core/entry/native.cpp core/lexer.h core/parser.h core/parser/json.hpp core/serializer/json.hpp core/keywords.h core/fetch.h core/version.h core/json.hpp \
 core/serializer/xml.hpp core/serializer/yaml.hpp core/utility.h core/import.hpp core/parser.emscripten.h core/lang/js.cpp core/lang/js.hpp core/lang/luau.hpp \
 core/built-in/http/http.hpp core/utility.emscripten.h core/built-in/math/math.hpp core/built-in/binary/binary.hpp core/built-in/s.hpp core/lexer.emscripten.h \
 core/entry/lib.cpp core/entry/lib.hpp LICENSE README.md core/built-in/string/string.hpp core/unicode.hpp core/unicode.emscripten.h core/builtins.h core/global.h \

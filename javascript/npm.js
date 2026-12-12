@@ -5,7 +5,7 @@ const path = require('path');
 const package = {
     name: "justc",
     version,
-    description: "Just an Ultimate Site Tool Configuration language",
+    description: "The JUSTC Programming Language",
     main: "index.js",
     bin: {
         justc: "./cli.js"
@@ -34,12 +34,26 @@ const package = {
         "cli.js",
         "help.js",
         "justc.core.js",
-        "justc.wasm"
+        "justc.wasm",
+        "justc.js.map",
+        "justc_noluau.core.js",
+        "justc_noluau.node.js",
+        "justc_noluau.node.wasm",
+        "justc_noluau.wasm",
+        "justc_nojustb.core.js",
+        "justc_nojustb.node.js",
+        "justc_nojustb.node.wasm",
+        "justc_nojustb.wasm",
+        "justc_min.node.js",
+        "justc_min.node.wasm",
+        "justc.min.core.js",
+        "justc.min.wasm"
     ],
     keywords: [
-        "just", "an", "ultimate", "site", "tool", "configuration", "language",
-        "justc", "json", "javascript", "luau", "hocon", "xml", "yaml",
-        "compiler", "lexer", "parser", "convert", "converter", "compile", "parse", "execute"
+        "just", "an", "ultimate", "site", "tool", "programming", "language",
+        "justc", "json", "javascript", "luau", "hocon", "xml", "yaml", "justb", "justo",
+        "compiler", "lexer", "parser", "convert", "converter", "compile", "parse", "execute",
+        "bytecode", "object", "notation"
     ],
     os: ["darwin", "linux", "win32"],
     cpu: ["x64", "arm64"]

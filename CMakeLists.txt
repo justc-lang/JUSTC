@@ -422,7 +422,7 @@ else()
     set_target_properties(justc_lib PROPERTIES OUTPUT_NAME "libjustc")
 endif()
 
-add_executable(justc_cli core/entry/cli.cpp)
+add_executable(justc_cli core/entry/native.cpp)
 if(MSVC)
     if(EXISTS ${RESOURCE_FILE})
         target_sources(justc_cli PRIVATE ${RESOURCE_FILE})
