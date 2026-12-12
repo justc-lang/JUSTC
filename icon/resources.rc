@@ -1,5 +1,2 @@
-IDI_ICON1 ICON "small.ico"
-IDI_ICON2 ICON "big.ico"
-
-IDI_ICON3 ICON "mini.ico"
-IDI_ICON4 ICON "juststudio.ico"
+IDI_ICON1 ICON "justc.ico"
+IDI_ICON2 ICON "juststudio.ico"
