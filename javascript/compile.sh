@@ -520,11 +520,9 @@ JSONString() {
 }
 echo "console.log(\"$(JSONString "$JUSTC_HELP")\".replace(\" build type 0 (standard build)\",\"\"));" > javascript/help.js
 
-for file in $JSOUT_DIR/justc.core.js $JSOUT_DIR/justc.js $JSOUT_DIR/justc.node.js javascript/help.js $JSOUT_DIR/justc_noluau.core.js $JSOUT_DIR/justc_noluau.node.js; do
-    if [ -f "$file" ]; then
-        printf "/*\n\n%s\n\n*/\n\n/*\n\n$JUSTC_NAME v$OUTPUT_VERSION\n$JUSTC_WEBSITE\nnpm i justc\n\n*/\n\n/*! JUSTC <$JUSTC_WEBSITE> (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER_FULL $JUSTC_LICENSE_LINK */\n\n" "$(cat LICENSE)" | cat - "$file" > temp.js && mv temp.js "$file"
-    fi
-done
+printf "/*\n\n%s\n\n*/\n\n/*\n\n$JUSTC_NAME v$OUTPUT_VERSION\n$JUSTC_WEBSITE\nnpm i justc\n\n*/\n\n/*! JUSTC <$JUSTC_WEBSITE> (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER_FULL $JUSTC_LICENSE_LINK */\n\n" "$(cat LICENSE)" > header.txt
+echo "$JSOUT_DIR" > dir.txt
+
 # for file in justc justc.node justc_noluau justc_noluau.node justc_nojustb justc_nojustb.node justc.min justc_min.node; do
 #     if [ -f "$file" ]; then
 #         wasm2wat $JSOUT_DIR/$file.wasm > $JSOUT_DIR/$file.wat

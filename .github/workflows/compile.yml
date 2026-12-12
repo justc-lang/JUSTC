@@ -593,9 +593,13 @@ jobs:
         if: github.event_name != 'schedule'
         run: cp LICENSE javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/LICENSE && cp README.md javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/README.md
       - name: Compress with Just an Ultimate Site Tool
+        if: github.event_name != 'schedule'
         uses: js-just/_just@main
         with:
           path: javascript_output
+      - name: Finalize
+        if: github.event_name != 'schedule'
+        run: bash javascript/header.sh
       - name: Upload compiled files
         if: github.event_name != 'schedule'
         uses: actions/upload-artifact@v4
