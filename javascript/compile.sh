@@ -29,20 +29,45 @@ SAFE_DIR=$(echo "$OUTPUT_DIR" | sed 's|/|_|g') || "${{ env.DEFAULT_DIR }}"
 mkdir -p "javascript/$SAFE_DIR"
 GITHUB_EVENT="${2:-release}"
 
+JUSTC_VERSION=$(justc --raw-version 2>/dev/null || echo "undefined")
+JUSTC_NAME="The JUSTC Programming Language"
+JUSTC_WEBSITE="https://just.js.org/justc"
+JUSTC_LICENSE_LINK="https://just.js.org/justc/license.txt"
+JUSTC_LICENSE="MIT License. $JUSTC_LICENSE_LINK"
+
+COPYRIGHT_YEARS="2025-2026"
+COPYRIGHT_HOLDER="JustStudio. <https://juststudio.is-a.dev/>"
+COPYRIGHT_HOLDER_FULL="$COPYRIGHT_HOLDER (The dot in \"JustStudio.\" is part of the name)"
+
+OUTPUT_VERSION="$JUSTC_VERSION ($SAFE_DIR)"
+if [[ "$JUSTC_VERSION" == "$SAFE_DIR" ]]; then
+    OUTPUT_VERSION="$JUSTC_VERSION"
+fi
+
 emcc --version
 EMCCVERSION=$(emcc --version)
 
+echo "::group::emcc ports"
 emcc --show-ports
+echo "::endgroup::"
+
+echo "::group::emcc help"
+emcc --help
+echo "::endgroup::"
+
+echo "::group::wasm-ld help"
+wasm-ld --help
+echo "::endgroup::"
 
 echo $OUTPUT_DIR
 echo $SAFE_DIR
 echo $GITHUB_EVENT
 echo "dirpath=$SAFE_DIR" >> $GITHUB_OUTPUT
 
-wget -q https://github.com/WebAssembly/wabt/releases/download/1.0.34/wabt-1.0.34-ubuntu.tar.gz
-tar -xzf wabt-1.0.34-ubuntu.tar.gz
-sudo cp wabt-1.0.34/bin/* /usr/local/bin/
-rm -rf wabt-1.0.34 wabt-1.0.34-ubuntu.tar.gz
+# wget -q https://github.com/WebAssembly/wabt/releases/download/1.0.34/wabt-1.0.34-ubuntu.tar.gz
+# tar -xzf wabt-1.0.34-ubuntu.tar.gz
+# sudo cp wabt-1.0.34/bin/* /usr/local/bin/
+# rm -rf wabt-1.0.34 wabt-1.0.34-ubuntu.tar.gz
 
 git clone --depth 1 --branch v1.3.2 https://github.com/USCiLab/cereal.git _deps/cereal-src
 CEREAL_INCLUDE="-I./_deps/cereal-src/include"
@@ -209,7 +234,7 @@ COMMON_FLAGS="-s EXPORTED_FUNCTIONS=[\"_malloc\",\"_free\",\"_registerFunction\"
 -std=c++17 \
 -s DISABLE_EXCEPTION_CATCHING=0 \
 -s EXPORT_NAME='__justc__' \
--s ASSERTIONS=0 \
+-s ASSERTIONS=1 \
 -s ASYNCIFY=1 \
 -s FETCH=1 \
 -O3 \
@@ -228,7 +253,12 @@ $COMPRESSION_FLAGS \
 -DPROMISE_HEADONLY \
 -DPROMISE_MULTITHREAD=0 \
 -s USE_BOOST_HEADERS=1 \
--Wl,-u,scalbnl"
+-Wl,-u,scalbnl \
+--custom-section=\"justc\",\"$JUSTC_NAME\" \
+--custom-section=\"justc.website\",\"$JUSTC_WEBSITE\" \
+--custom-section=\"justc.license\",\"$JUSTC_LICENSE\" \
+--custom-section=\"justc.copyright\",\"Copyright (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER\" \
+--custom-section=\"justc.version\",\"$OUTPUT_VERSION\""
 
 WEB_FLAGS="-s ENVIRONMENT=web,worker \
 -s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau','emscripten_sleep']"
@@ -458,20 +488,12 @@ fi
 mv javascript/core.js $JSOUT_DIR/justc.js
 mv javascript/test.js $JSOUT_DIR/test.js
 
-JUSTC_VERSION=$(justc --raw-version 2>/dev/null || echo "undefined")
-JUSTC_NAME="The JUSTC Programming Language"
 JUSTC_HELP=$(justc -h || echo "undefined")
-JUSTC_WEBSITE="https://just.js.org/justc"
-JUSTC_LICENSE="https://just.js.org/justc/license.txt"
 
 if [[ "$JUSTC_VERSION" == "undefined" ]]; then
     echo -e "::error::Invalid JUSTC version" && exit 1
 elif [[ "$JUSTC_HELP" == "undefined" ]]; then
     echo -e "::error::Invalid JUSTC --help" && exit 1
-fi
-OUTPUT_VERSION="$JUSTC_VERSION ($SAFE_DIR)"
-if [[ "$JUSTC_VERSION" == "$SAFE_DIR" ]]; then
-    OUTPUT_VERSION="$JUSTC_VERSION"
 fi
 
 JSONString() {
@@ -509,26 +531,26 @@ echo "console.log(\"$(JSONString "$JUSTC_HELP")\".replace(\" build type 0 (stand
 
 for file in $JSOUT_DIR/justc.core.js $JSOUT_DIR/justc.js $JSOUT_DIR/justc.node.js javascript/help.js $JSOUT_DIR/justc_noluau.core.js $JSOUT_DIR/justc_noluau.node.js; do
     if [ -f "$file" ]; then
-        printf "/*\n\n%s\n\n*/\n\n/*\n\n$JUSTC_NAME v$OUTPUT_VERSION\n$JUSTC_WEBSITE\nnpm i justc\n\n*/\n\n/*! JUSTC <$JUSTC_WEBSITE> (c) 2025-2026 JustStudio. <https://juststudio.is-a.dev/> (The dot in \"JustStudio.\" is part of the name) $JUSTC_LICENSE */\n\n" "$(cat LICENSE)" | cat - "$file" > temp.js && mv temp.js "$file"
+        printf "/*\n\n%s\n\n*/\n\n/*\n\n$JUSTC_NAME v$OUTPUT_VERSION\n$JUSTC_WEBSITE\nnpm i justc\n\n*/\n\n/*! JUSTC <$JUSTC_WEBSITE> (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER_FULL $JUSTC_LICENSE_LINK */\n\n" "$(cat LICENSE)" | cat - "$file" > temp.js && mv temp.js "$file"
     fi
 done
-for file in justc justc.node justc_noluau justc_noluau.node justc_nojustb justc_nojustb.node justc.min justc_min.node; do
-    if [ -f "$file" ]; then
-        wasm2wat $JSOUT_DIR/$file.wasm > $JSOUT_DIR/$file.wat
-        {
-            head -n1 "$JSOUT_DIR/$file.wat"
-            echo "  (@custom \"justc\" \"$JUSTC_NAME\")"
-            echo "  (@custom \"justc.website\" \"$JUSTC_WEBSITE\")"
-            echo "  (@custom \"justc.license\" \"MIT License. $JUSTC_LICENSE\")"
-            echo "  (@custom \"justc.copyright\" \"Copyright (c) 2025-2026 JustStudio. <https://juststudio.is-a.dev/>\")"
-            echo "  (@custom \"justc.version\" \"$OUTPUT_VERSION\")"
-            tail -n +2 "$JSOUT_DIR/$file.wat"
-        } > $JSOUT_DIR/$file.tmp
-        wat2wasm $JSOUT_DIR/$file.tmp --enable-annotations -o $JSOUT_DIR/$file.wasm
-        rm -f $JSOUT_DIR/$file.tmp $JSOUT_DIR/$file.wat
-        echo "::notice::Updated $file.wasm"
-    fi
-done
+# for file in justc justc.node justc_noluau justc_noluau.node justc_nojustb justc_nojustb.node justc.min justc_min.node; do
+#     if [ -f "$file" ]; then
+#         wasm2wat $JSOUT_DIR/$file.wasm > $JSOUT_DIR/$file.wat
+#         {
+#             head -n1 "$JSOUT_DIR/$file.wat"
+#             echo "  (@custom \"justc\" \"$JUSTC_NAME\")"
+#             echo "  (@custom \"justc.website\" \"$JUSTC_WEBSITE\")"
+#             echo "  (@custom \"justc.license\" \"$JUSTC_LICENSE\")"
+#             echo "  (@custom \"justc.copyright\" \"Copyright (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER\")"
+#             echo "  (@custom \"justc.version\" \"$OUTPUT_VERSION\")"
+#             tail -n +2 "$JSOUT_DIR/$file.wat"
+#         } > $JSOUT_DIR/$file.tmp
+#         wat2wasm $JSOUT_DIR/$file.tmp --enable-annotations -o $JSOUT_DIR/$file.wasm
+#         rm -f $JSOUT_DIR/$file.tmp $JSOUT_DIR/$file.wat
+#         echo "::notice::Updated $file.wasm"
+#     fi
+# done
 
 npm i strc
 mv javascript/compress.js $JSOUT_DIR/compress.js
