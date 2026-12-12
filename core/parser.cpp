@@ -450,7 +450,7 @@ bool Value::toBoolean() const {
     }
 }
 
-std::wstring toWString() const {
+std::wstring Value::toWString() const {
     return UnicodeUtility::fromUTF8(string_value);
 }
 
