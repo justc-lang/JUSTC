@@ -450,6 +450,10 @@ bool Value::toBoolean() const {
     }
 }
 
+std::wstring toWString() const {
+    return UnicodeUtility::fromUTF8(string_value);
+}
+
 Value Value::createNumber(double num) {
     Value result;
     result.type = DataType::NUMBER;
@@ -563,6 +567,14 @@ Value Value::createJsonArray(const std::vector<Value>& arr) {
     result.object_type = DataType::JSON_ARRAY;
     result.array_elements = arr;
     result.name = "Array";
+    return result;
+}
+
+Value Value::createString(const std::wstring& wstr) {
+    Value result;
+    result.type = DataType::STRING;
+    result.string_value = UnicodeUtility::toUTF8(wstr);
+    result.name = "\"" + result.string_value + "\"";
     return result;
 }
 
