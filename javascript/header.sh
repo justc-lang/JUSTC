@@ -28,13 +28,15 @@ HEADER=$(cat header.txt)
 TARGET=$(cat dir.txt)
 rm -f header.js dir.txt
 
-for FILE in "$TARGET/*.js"; do
+for FILE in "$TARGET"/*.js; do
+    [ -e "$FILE" ] || continue
+  
     {
         echo "$HEADER"
-        cat - "$FILE"
-    } > temp.js && \
-    mv temp.js "$FILE"
+        cat "$FILE"
+    } > temp.js && mv temp.js "$FILE"
+  
     echo "::notice::Updated $FILE"
 done
 
-ls -la $JSOUT_DIR/
+ls -la "$JSOUT_DIR/"
