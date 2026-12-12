@@ -30,12 +30,12 @@ rm -f header.js dir.txt
 
 for FILE in "$TARGET"/*.js; do
     [ -e "$FILE" ] || continue
-  
+
     {
         echo "$HEADER"
         cat "$FILE"
     } > temp.js && mv temp.js "$FILE"
-  
+
     echo "::notice::Updated $FILE"
 done
 
