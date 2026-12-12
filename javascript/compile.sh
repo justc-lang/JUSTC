@@ -55,10 +55,6 @@ echo "::group::emcc help"
 emcc --help
 echo "::endgroup::"
 
-echo "::group::wasm-ld help"
-wasm-ld --help
-echo "::endgroup::"
-
 echo $OUTPUT_DIR
 echo $SAFE_DIR
 echo $GITHUB_EVENT
@@ -253,12 +249,7 @@ $COMPRESSION_FLAGS \
 -DPROMISE_HEADONLY \
 -DPROMISE_MULTITHREAD=0 \
 -s USE_BOOST_HEADERS=1 \
--Wl,-u,scalbnl \
---custom-section=\"justc\",\"$JUSTC_NAME\" \
---custom-section=\"justc.website\",\"$JUSTC_WEBSITE\" \
---custom-section=\"justc.license\",\"$JUSTC_LICENSE\" \
---custom-section=\"justc.copyright\",\"Copyright (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER\" \
---custom-section=\"justc.version\",\"$OUTPUT_VERSION\""
+-Wl,-u,scalbnl"
 
 WEB_FLAGS="-s ENVIRONMENT=web,worker \
 -s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau','emscripten_sleep']"
