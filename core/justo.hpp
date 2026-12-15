@@ -202,7 +202,7 @@ private:
                 parser.fail("invalid double representation");
             }
 
-            if (kind == 'f') return Value::createNumberWithType(static_cast<float>(number), NumericType::FLOAT32);
+            if (kind == 'f') return Value::createNumberWithType<float>(static_cast<float>(number), NumericType::FLOAT32);
             return Value::createNumber(number);
         }
 
@@ -216,35 +216,35 @@ private:
                 parser.fail("invalid integer representation or out of range");
             }
 
-            if (kind == 'y') return Value::createNumberWithType(static_cast<int8_t>(number), NumericType::INT8);
-            if (kind == 's') return Value::createNumberWithType(static_cast<int16_t>(number), NumericType::INT16);
-            if (kind == 'i') return Value::createNumberWithType(static_cast<int32_t>(number), NumericType::INT32);
-            return Value::createNumberWithType(number, NumericType::INT64);
+            if (kind == 'y') return Value::createNumberWithType<int8_t>(static_cast<int8_t>(number), NumericType::INT8);
+            if (kind == 's') return Value::createNumberWithType<int16_t>(static_cast<int16_t>(number), NumericType::INT16);
+            if (kind == 'i') return Value::createNumberWithType<int32_t>(static_cast<int32_t>(number), NumericType::INT32);
+            return Value::createNumberWithType<int64_t>(number, NumericType::INT64);
         }
 
         if (kind == 'h') {
             float16_t number(std::string(token));
-            return Value::createNumberWithType(number, NumericType::FLOAT16);
+            return Value::createNumberWithType<float16_t>(number, NumericType::FLOAT16);
         }
         if (kind == 'b') {
             bfloat16_t number(std::string(token));
-            return Value::createNumberWithType(number, NumericType::BFLOAT16);
+            return Value::createNumberWithType<bfloat16_t>(number, NumericType::BFLOAT16);
         }
         if (kind == 'q') {
             float128_t number(std::string(token));
-            return Value::createNumberWithType(number, NumericType::FLOAT128);
+            return Value::createNumberWithType<float128_t>(number, NumericType::FLOAT128);
         }
         if (kind == 'o') {
             float256_t number(std::string(token));
-            return Value::createNumberWithType(number, NumericType::FLOAT256);
+            return Value::createNumberWithType<float256_t>(number, NumericType::FLOAT256);
         }
         if (kind == 'p') {
             float512_t number(std::string(token));
-            return Value::createNumberWithType(number, NumericType::FLOAT512);
+            return Value::createNumberWithType<float512_t>(number, NumericType::FLOAT512);
         }
         if (kind == 'm') {
             float1024_t number(std::string(token));
-            return Value::createNumberWithType(number, NumericType::FLOAT1024);
+            return Value::createNumberWithType<float1024_t>(number, NumericType::FLOAT1024);
         }
 
         uint64_t number = 0;
@@ -256,14 +256,14 @@ private:
             parser.fail("invalid unsigned integer representation or out of range");
         }
 
-        if (kind == 'Y') return Value::createNumberWithType(static_cast<uint8_t>(number), NumericType::UINT8);
-        if (kind == 'S') return Value::createNumberWithType(static_cast<uint16_t>(number), NumericType::UINT16);
-        if (kind == 'u') return Value::createNumberWithType(static_cast<uint32_t>(number), NumericType::UINT32);
-        if (kind == 'c') return Value::createNumberWithType(static_cast<uint8_t>(number), NumericType::CUINT8);
-        if (kind == 'C') return Value::createNumberWithType(static_cast<uint8_t>(number), NumericType::CUINT16);
-        if (kind == 'v') return Value::createNumberWithType(static_cast<uint8_t>(number), NumericType::CUINT32);
-        if (kind == 'V') return Value::createNumberWithType(static_cast<uint8_t>(number), NumericType::CUINT64);
-        return Value::createNumberWithType(number, NumericType::UINT64);
+        if (kind == 'Y') return Value::createNumberWithType<uint8_t>(static_cast<uint8_t>(number), NumericType::UINT8);
+        if (kind == 'S') return Value::createNumberWithType<uint16_t>(static_cast<uint16_t>(number), NumericType::UINT16);
+        if (kind == 'u') return Value::createNumberWithType<uint32_t>(static_cast<uint32_t>(number), NumericType::UINT32);
+        if (kind == 'c') return Value::createNumberWithType<uint8_t>(static_cast<uint8_t>(number), NumericType::CUINT8);
+        if (kind == 'C') return Value::createNumberWithType<uint16_t>(static_cast<uint16_t>(number), NumericType::CUINT16);
+        if (kind == 'v') return Value::createNumberWithType<uint32_t>(static_cast<uint32_t>(number), NumericType::CUINT32);
+        if (kind == 'V') return Value::createNumberWithType<uint64_t>(static_cast<uint64_t>(number), NumericType::CUINT64);
+        return Value::createNumberWithType<uint64_t>(number, NumericType::UINT64);
     }
 
     Value parseValue(OParser& parser) {
