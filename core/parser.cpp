@@ -1414,7 +1414,7 @@ Parser::Parser(
     mathProperties["toDegrees"] = builtinObjectFunction("math.toDegrees");
     mathProperties["toRadians"] = builtinObjectFunction("math.toRadians");
 
-    mathProperties["constants"] = createLazy([this](const std::vector<Value>& args) -> Value {
+    mathProperties["constants"] = createLazy([this, createNumberWithType](const std::vector<Value>& args) -> Value {
         std::unordered_map<std::string, Value> mathConstants;
         mathConstants["pi"] = numberToValue(Math::PI);
         mathConstants["e"] = numberToValue(Math::E);
@@ -1427,55 +1427,55 @@ Parser::Parser(
         mathConstants["f32"] = this->createObject("math.constants.f32", mathConstF32);
 
         std::unordered_map<std::string, Value> mathConstF16;
-        mathConstF16["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF16["pi"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::PI_<float16_t>(), NumericType::FLOAT16);
         }, "math.constants.f16.pi");
-        mathConstF16["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF16["e"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::E_<float16_t>(), NumericType::FLOAT16);
         }, "math.constants.f16.e");
         mathConstants["f16"] = this->createObject("math.constants.f16", mathConstF16);
 
         std::unordered_map<std::string, Value> mathConstB16;
-        mathConstB16["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstB16["pi"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::PI_<bfloat16_t>(), NumericType::BFLOAT16);
         }, "math.constants.b16.pi");
-        mathConstB16["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstB16["e"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::E_<bfloat16_t>(), NumericType::BFLOAT16);
         }, "math.constants.b16.e");
         mathConstants["b16"] = this->createObject("math.constants.b16", mathConstB16);
 
         std::unordered_map<std::string, Value> mathConstF128;
-        mathConstF128["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF128["pi"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::PI_<float128_t>(), NumericType::FLOAT128);
         }, "math.constants.f128.pi");
-        mathConstF128["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF128["e"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::E_<float128_t>(), NumericType::FLOAT128);
         }, "math.constants.f128.e");
         mathConstants["f128"] = this->createObject("math.constants.f128", mathConstF128);
 
         std::unordered_map<std::string, Value> mathConstF256;
-        mathConstF256["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF256["pi"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::PI_<float256_t>(), NumericType::FLOAT256);
         }, "math.constants.f256.pi");
-        mathConstF256["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF256["e"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::E_<float256_t>(), NumericType::FLOAT256);
         }, "math.constants.f256.e");
         mathConstants["f256"] = this->createObject("math.constants.f256", mathConstF256);
 
         std::unordered_map<std::string, Value> mathConstF512;
-        mathConstF512["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF512["pi"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::PI_<float512_t>(), NumericType::FLOAT512);
         }, "math.constants.f512.pi");
-        mathConstF512["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF512["e"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::E_<float512_t>(), NumericType::FLOAT512);
         }, "math.constants.f512.e");
         mathConstants["f512"] = this->createObject("math.constants.f512", mathConstF512);
 
         std::unordered_map<std::string, Value> mathConstF1024;
-        mathConstF1024["pi"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF1024["pi"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::PI_<float1024_t>(), NumericType::FLOAT1024);
         }, "math.constants.f1024.pi");
-        mathConstF1024["e"] = createLazy([](const std::vector<Value>& args) -> Value {
+        mathConstF1024["e"] = createLazy([createNumberWithType](const std::vector<Value>& args) -> Value {
             return createNumberWithType(Math::E_<float1024_t>(), NumericType::FLOAT1024);
         }, "math.constants.f1024.e");
         mathConstants["f1024"] = this->createObject("math.constants.f1024", mathConstF1024);
@@ -4176,15 +4176,6 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
         case "math.sqrt1_2"_h: return numberToValue(Math::SQRT1_2);
         case "math.log2e"_h: return numberToValue(Math::LOG2E);
         case "math.log10e"_h: return numberToValue(Math::LOG10E);
-
-        case "math.pi128"_h: return Value::createNumberWithType(Math::PI128, NumericType::FLOAT128);
-        case "math.pi256"_h: return Value::createNumberWithType(Math::PI256, NumericType::FLOAT256);
-        case "math.pi512"_h: return Value::createNumberWithType(Math::PI512, NumericType::FLOAT512);
-        case "math.pi1024"_h: return Value::createNumberWithType(Math::PI1024, NumericType::FLOAT1024);
-        case "math.e128"_h: return Value::createNumberWithType(Math::E128, NumericType::FLOAT128);
-        case "math.e256"_h: return Value::createNumberWithType(Math::E256, NumericType::FLOAT256);
-        case "math.e512"_h: return Value::createNumberWithType(Math::E512, NumericType::FLOAT512);
-        case "math.e1024"_h: return Value::createNumberWithType(Math::E1024, NumericType::FLOAT1024);
 
         case "valueof"_h: return functionVALUE(args);
         case "String"_h: return functionSTRING(args);
