@@ -272,6 +272,7 @@ set(CORE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/core/unicode.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/core/builtins.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/core/cpptypes.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/numtypes.cpp
 
     ${CMAKE_CURRENT_SOURCE_DIR}/core/justb.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/core/compiler/justb.cpp

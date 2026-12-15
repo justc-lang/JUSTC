@@ -1018,213 +1018,421 @@ SOFTWARE.
     JUSTO._pointers = new MAP();
     JUSTO._pointers.set('nan', NaN);
     JUSTO._pointers.set('inf', Infinity);
+    JUSTO._pointers.set('-inf', -Infinity);
     JUSTO.parse = function(justoString) {
-        if (typeof justoString !== 'string') throw new JUSTC.Error('JUSTO.parse requires a string');
-
-        let pos = 0;
-        const input = justoString;
-
-        function peek() { return pos < input.length ? input[pos] : '\0'; }
-        function advance() { return pos < input.length ? input[pos++] : '\0'; }
-        function skipWhitespace() {
-            while (pos < input.length && /\s/.test(input[pos])) pos++;
-        }
-        function match(c) {
-            skipWhitespace();
-            if (peek() === c) {
-                advance();
-                return true;
-            }
-            return false;
+        if (typeof justoString !== 'string') {
+            throw new JUSTC.Error('JUSTO.parse requires a string');
         }
 
-        function parseString(quote) {
-            skipWhitespace();
-            if (peek() !== quote) return '';
-            advance();
+        const bytes = new TextEncoder().encode(justoString);
+        const decoder = new TextDecoder('utf-8', { fatal: true });
 
-            let result = '';
-            while (pos < input.length && peek() !== quote) {
-                if (peek() === '\\') {
-                    advance();
-                    if (peek() === '\\') result += '\\';
-                    else if (peek() === '"') result += '"';
-                    else if (peek() === "'") result += "'";
-                    else result += '\\' + peek();
-                    advance();
+        function createCursor(start = 0, end = bytes.length) {
+            return { pos: start, end };
+        }
+
+        function fail(cursor, message) {
+            throw new JUSTC.Error(
+                `JUSTO parse error at byte ${cursor.pos}: ${message}`
+            );
+        }
+
+        function peek(cursor) {
+            return cursor.pos < cursor.end
+                ? bytes[cursor.pos]
+                : -1;
+        }
+
+        function advance(cursor) {
+            return cursor.pos < cursor.end
+                ? bytes[cursor.pos++]
+                : -1;
+        }
+
+        function skipWhitespace(cursor) {
+            while (cursor.pos < cursor.end) {
+                const c = peek(cursor);
+
+                if (
+                    c === 0x20 ||
+                    c === 0x09 ||
+                    c === 0x0A ||
+                    c === 0x0D ||
+                    c === 0x0B ||
+                    c === 0x0C
+                ) {
+                    cursor.pos++;
                 } else {
-                    result += peek();
-                    advance();
+                    break;
                 }
             }
-            if (peek() === quote) advance();
-            return result;
         }
 
-        function parseIdentifier() {
-            skipWhitespace();
-            let result = '';
-            if (peek() == '"') return parseString('"');
-            while (pos < input.length && /[a-zA-Z0-9_]/.test(peek())) {
-                result += peek();
-                advance();
-            }
-            return result;
-        }
+        function match(cursor, expected) {
+            skipWhitespace(cursor);
 
-        function parseNumber() {
-            skipWhitespace();
-            let numStr = '';
-            let hasDot = false;
-
-            if (peek() === '-') {
-                numStr += '-';
-                advance();
-            }
-
-            while (pos < input.length && (/[0-9]/.test(peek()) || peek() === '.')) {
-                if (peek() === '.') {
-                    if (hasDot) break;
-                    hasDot = true;
-                }
-                numStr += peek();
-                advance();
-            }
-
-            return parseFloat(numStr);
-        }
-
-        function parseBoolean() {
-            skipWhitespace();
-            if (peek() === '1') {
-                advance();
-                return true;
-            } else if (peek() === '0') {
-                advance();
+            if (peek(cursor) !== expected.charCodeAt(0)) {
                 return false;
             }
-            return false;
+
+            cursor.pos++;
+            return true;
         }
 
-        function parseValue() {
-            skipWhitespace();
-            const c = peek();
+        function expect(cursor, expected) {
+            if (!match(cursor, expected)) {
+                fail(cursor, `expected '${expected}'`);
+            }
+        }
 
-            if (c === 'n') {
-                advance();
-                return parseNumber();
+        function readLength(cursor) {
+            skipWhitespace(cursor);
+
+            if (peek(cursor) < 0x30 || peek(cursor) > 0x39) {
+                fail(cursor, 'expected a decimal length');
             }
-            else if (c === '"') {
-                return parseString('"');
-            }
-            else if (c === "'") {
-                const ptrName = parseString("'");
-                if (JUSTO._pointers.has(ptrName)) {
-                    return JUSTO._pointers.get(ptrName);
+
+            let length = 0;
+
+            while (peek(cursor) >= 0x30 && peek(cursor) <= 0x39) {
+                const digit = advance(cursor) - 0x30;
+
+                length = length * 10 + digit;
+
+                if (!Number.isSafeInteger(length)) {
+                    fail(cursor, 'length exceeds the safe integer range');
                 }
-                return null;
-            }
-            else if (c === '1' || c === '0') {
-                return parseBoolean();
-            }
-            else if (c === ';') {
-                advance();
-                return null;
-            }
-            else if (c === 'o') {
-                advance();
-                return parseObject();
-            }
-            else if (c === 'a') {
-                advance();
-                return parseArray();
             }
 
-            return null;
+            return length;
         }
 
-        function parseObject() {
-            if (!match('{')) return {};
-
-            const obj = {};
-            while (!match('}')) {
-                skipWhitespace();
-                const key = parseIdentifier();
-                if (!key) break;
-
-                if (!match(':')) break;
-
-                const val = parseValue();
-                obj[key] = val;
-
-                skipWhitespace();
-                if (peek() === ';') advance();
+        function readPayload(cursor, length) {
+            if (length > cursor.end - cursor.pos) {
+                fail(cursor, 'declared payload exceeds the available input');
             }
 
-            return obj;
+            const start = cursor.pos;
+            cursor.pos += length;
+
+            try {
+                return decoder.decode(bytes.subarray(start, cursor.pos));
+            } catch {
+                fail(cursor, 'invalid UTF-8 payload');
+            }
         }
 
-        function parseArray() {
-            if (!match('[')) return [];
+        function readQuotedPayload(cursor, quote, length) {
+            expect(cursor, quote);
 
-            const arr = [];
-            while (!match(']')) {
-                const val = parseValue();
-                arr.push(val);
+            const payload = readPayload(cursor, length);
 
-                skipWhitespace();
-                if (peek() === ',') advance();
+            expect(cursor, quote);
+
+            return payload;
+        }
+
+        function parseString(cursor) {
+            const length = readLength(cursor);
+            return readQuotedPayload(cursor, '"', length);
+        }
+
+        function parsePointer(cursor) {
+            const length = readLength(cursor);
+            const name = readQuotedPayload(cursor, "'", length);
+
+            return JUSTO._pointers.has(name)
+                ? JUSTO._pointers.get(name)
+                : null;
+        }
+
+        function parseNumber(cursor) {
+            const length = readLength(cursor);
+            const kind = String.fromCharCode(advance(cursor));
+
+            const validKinds = 'ysilYSuLcCvVhbf d qopm'.replace(/\s/g, '');
+
+            if (!validKinds.includes(kind)) {
+                fail(cursor, `unknown numeric type '${kind}'`);
             }
 
-            return arr;
+            if (length === 0) {
+                fail(cursor, 'numeric payload cannot be empty');
+            }
+
+            const text = readPayload(cursor, length);
+
+            let valid;
+
+            if ('ysilYSuLcCvVL'.includes(kind)) {
+                valid = /^[+-]?\d+$/.test(text);
+
+                if ('YSuLcCvV'.includes(kind) && text.startsWith('-')) {
+                    valid = false;
+                }
+            } else {
+                valid = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+            }
+
+            if (!valid) {
+                fail(cursor, 'invalid numeric representation');
+            }
+
+            const number = Number(text);
+
+            if (Number.isNaN(number)) {
+                fail(cursor, 'invalid numeric value');
+            }
+
+            return number;
         }
 
-        return parseValue();
+        function parseArray(cursor) {
+            const bodyLength = readLength(cursor);
+
+            expect(cursor, '[');
+
+            const bodyStart = cursor.pos;
+            const bodyEnd = bodyStart + bodyLength;
+
+            if (bodyEnd > cursor.end) {
+                fail(cursor, 'array body exceeds the available input');
+            }
+
+            const body = createCursor(bodyStart, bodyEnd);
+            const result = [];
+
+            skipWhitespace(body);
+
+            while (body.pos < body.end) {
+                result.push(parseValue(body));
+
+                skipWhitespace(body);
+
+                if (body.pos >= body.end) break;
+
+                expect(body, ',');
+                skipWhitespace(body);
+
+                if (body.pos >= body.end) {
+                    fail(body, 'trailing comma is not allowed');
+                }
+            }
+
+            cursor.pos = bodyEnd;
+            expect(cursor, ']');
+
+            return result;
+        }
+
+        function parseObject(cursor) {
+            const bodyLength = readLength(cursor);
+
+            expect(cursor, '{');
+
+            const bodyStart = cursor.pos;
+            const bodyEnd = bodyStart + bodyLength;
+
+            if (bodyEnd > cursor.end) {
+                fail(cursor, 'object body exceeds the available input');
+            }
+
+            const body = createCursor(bodyStart, bodyEnd);
+            const result = {};
+
+            skipWhitespace(body);
+
+            while (body.pos < body.end) {
+                if (String.fromCharCode(peek(body)) !== 's') {
+                    fail(body, 'object keys must be length-prefixed strings');
+                }
+
+                advance(body);
+
+                const key = parseString(body);
+
+                expect(body, ':');
+
+                const value = parseValue(body);
+
+                Object.defineProperty(result, key, {
+                    value,
+                    enumerable: true,
+                    configurable: true,
+                    writable: true
+                });
+
+                skipWhitespace(body);
+
+                if (body.pos >= body.end) break;
+
+                expect(body, ',');
+                skipWhitespace(body);
+
+                if (body.pos >= body.end) {
+                    fail(body, 'trailing comma is not allowed');
+                }
+            }
+
+            cursor.pos = bodyEnd;
+            expect(cursor, '}');
+
+            return result;
+        }
+
+        function parseValue(cursor) {
+            skipWhitespace(cursor);
+
+            if (cursor.pos >= cursor.end) {
+                fail(cursor, 'unexpected end of input');
+            }
+
+            const tag = String.fromCharCode(advance(cursor));
+
+            switch (tag) {
+                case 's':
+                    return parseString(cursor);
+
+                case 'p':
+                    return parsePointer(cursor);
+
+                case 'l':
+                    return parseNumber(cursor);
+
+                case 't':
+                    return true;
+
+                case 'f':
+                    return false;
+
+                case ';':
+                    return null;
+
+                case 'a':
+                    return parseArray(cursor);
+
+                case 'o':
+                    return parseObject(cursor);
+
+                default:
+                    fail(cursor, `unknown value tag '${tag}'`);
+            }
+        }
+
+        const cursor = createCursor();
+
+        const result = parseValue(cursor);
+
+        skipWhitespace(cursor);
+
+        if (cursor.pos !== cursor.end) {
+            fail(cursor, 'unexpected trailing data');
+        }
+
+        return result;
     };
+
     JUSTO.stringify = function(value) {
-        if (value === null || value === undefined) return ';';
-        if (typeof value === 'number') {
-            if (ISNAN(value)) return "'nan'";
-            if (!ISFINITE(value)) return "'inf'";
-            return 'n' + STRING(value);
+        const encoder = new TextEncoder();
+
+        function encodeLengthPrefixed(tag, delimiter, payload) {
+            const length = encoder.encode(payload).length;
+
+            return tag + length + delimiter + payload + delimiter;
         }
-        if (typeof value === 'string') {
-            let escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-            return '"' + escaped + '"';
-        }
-        if (typeof value === 'boolean') return value ? '1' : '0';
-        if (ARRAY.isArray(value)) {
-            let result = 'a[';
-            for (let i = 0; i < value.length; i++) {
-                if (i > 0) result += ',';
-                result += JUSTO.stringify(value[i]);
+
+        function stringifyNumber(number) {
+            if (ISNAN(number)) {
+                return encodeLengthPrefixed('p', "'", 'nan');
             }
-            result += ']';
-            return result;
-        }
-        if (typeof value === 'object') {
-            let result = 'o{';
-            let first = true;
-            for (const [key, val] of OBJECT.entries(value)) {
-                if (!first) result += ';';
-                first = false;
-                result += key + ':' + JUSTO.stringify(val);
+
+            if (!ISFINITE(number)) {
+                return encodeLengthPrefixed(
+                    'p',
+                    "'",
+                    number < 0 ? '-inf' : 'inf'
+                );
             }
-            result += '}';
-            return result;
+
+            const payload = STRING(number);
+
+            return 'l' + encoder.encode(payload).length + 'd' + payload;
         }
-        return ';';
+
+        function stringifyValue(value, ancestors) {
+            if (value === null || value === undefined) {
+                return ';';
+            }
+
+            if (typeof value === 'boolean') {
+                return value ? 't' : 'f';
+            }
+
+            if (typeof value === 'number') {
+                return stringifyNumber(value);
+            }
+
+            if (typeof value === 'string') {
+                return encodeLengthPrefixed('s', '"', value);
+            }
+
+            if (typeof value !== 'object') {
+                return ';';
+            }
+
+            if (ancestors.has(value)) {
+                throw new JUSTC.Error('JUSTO.stringify cannot serialize circular structures');
+            }
+
+            ancestors.add(value);
+
+            try {
+                if (ARRAY.isArray(value)) {
+                    const body = value
+                        .map(item => stringifyValue(item, ancestors))
+                        .join(',');
+
+                    return 'a' + encoder.encode(body).length + '[' + body + ']';
+                }
+
+                const entries = OBJECT.entries(value);
+
+                const body = entries.map(([key, item]) => {
+                    return encodeLengthPrefixed('s', '"', key) +
+                        ':' +
+                        stringifyValue(item, ancestors);
+                }).join(',');
+
+                return 'o' + encoder.encode(body).length + '{' + body + '}';
+            } finally {
+                ancestors.delete(value);
+            }
+        }
+
+        return stringifyValue(value, new WeakSet());
     };
+
     JUSTO.registerPointer = function(name, value) {
-        if (typeof name !== 'string') throw new JUSTC.Error('Pointer name must be a string');
+        if (typeof name !== 'string') {
+            throw new JUSTC.Error('Pointer name must be a string');
+        }
+
         JUSTO._pointers.set(name, value);
     };
+
     JUSTO.unregisterPointer = function(name) {
-        if (typeof name !== 'string') throw new JUSTC.Error('Pointer name must be a string');
+        if (typeof name !== 'string') {
+            throw new JUSTC.Error('Pointer name must be a string');
+        }
+
         JUSTO._pointers.delete(name);
     };
+
     JUSTO.getPointer = function(name) {
-        if (typeof name !== 'string') throw new JUSTC.Error('Pointer name must be a string');
+        if (typeof name !== 'string') {
+            throw new JUSTC.Error('Pointer name must be a string');
+        }
+
         return JUSTO._pointers.get(name);
     };
 
