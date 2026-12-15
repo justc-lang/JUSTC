@@ -223,27 +223,27 @@ private:
         }
 
         if (kind == 'h') {
-            float16_t number(std::string(token));
+            float16_t number{std::string(token)};
             return Value::createNumberWithType<float16_t>(number, NumericType::FLOAT16);
         }
         if (kind == 'b') {
-            bfloat16_t number(std::string(token));
+            bfloat16_t number{std::string(token)};
             return Value::createNumberWithType<bfloat16_t>(number, NumericType::BFLOAT16);
         }
         if (kind == 'q') {
-            float128_t number(std::string(token));
+            float128_t number{std::string(token)};
             return Value::createNumberWithType<float128_t>(number, NumericType::FLOAT128);
         }
         if (kind == 'o') {
-            float256_t number(std::string(token));
+            float256_t number{std::string(token)};
             return Value::createNumberWithType<float256_t>(number, NumericType::FLOAT256);
         }
         if (kind == 'p') {
-            float512_t number(std::string(token));
+            float512_t number{std::string(token)};
             return Value::createNumberWithType<float512_t>(number, NumericType::FLOAT512);
         }
         if (kind == 'm') {
-            float1024_t number(std::string(token));
+            float1024_t number{std::string(token)};
             return Value::createNumberWithType<float1024_t>(number, NumericType::FLOAT1024);
         }
 
