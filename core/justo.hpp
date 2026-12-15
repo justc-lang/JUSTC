@@ -49,7 +49,7 @@ namespace JUSTO {
 
 class OParser {
 public:
-    explicit OParser(const std::string& source) : input(source), pos(0), end(source.size()) {
+    OParser(const std::string& source) : input(source), pos(0), end(source.size()) {
         if (!UnicodeUtility::isValidUTF8(source)) throw std::runtime_error("Out of range. JUSTO supports only UTF-8.");
     }
 
