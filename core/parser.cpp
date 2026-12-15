@@ -6699,7 +6699,7 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
         auto constIt = constVars.find(varName);
         var.isConst = (constIt != constVars.end() && constIt->second);
 
-        if (var.type == DataType::LAZY) {
+        if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
             Value v = callFunction(var, {}, currentToken().start, doExecute);
             v.isVariable = true;
             v.variable = varName;
@@ -6725,7 +6725,7 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
                         auto constIt = constVars.find(varName);
                         var.isConst = (constIt != constVars.end() && constIt->second);
 
-                        if (var.type == DataType::LAZY) {
+                        if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
                             Value v = callFunction(var, {}, currentToken().start, doExecute);
                             v.isVariable = true;
                             v.variable = varName;
@@ -6751,7 +6751,7 @@ Value Parser::resolveVariableValue(const std::string& varName, const bool unknow
             auto constIt = constVars.find(varName);
             var.isConst = (constIt != constVars.end() && constIt->second);
 
-            if (var.type == DataType::LAZY) {
+            if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
                 Value v = callFunction(var, {}, currentToken().start, doExecute);
                 v.isVariable = true;
                 v.variable = varName;
@@ -8252,6 +8252,7 @@ bool Parser::canCall(const DataType& t) {
         case DataType::CLASS:
         case DataType::ENUM:
         case DataType::LAZY:
+        case DataType::DYNAMIC:
             return true;
         default: return false;
     }
@@ -8263,6 +8264,7 @@ Value Parser::callFunction(const Value& function, const std::vector<Value>& args
         return onExecDisabled(startPos, function.name);
     } else if (function.native) {
         if (function.type == DataType::LAZY) return evaluateLazy(function, args, startPos);
+        else if (function.type == DataType::DYNAMIC) return executeFunction(function.string_value, args, startPos);
         else if (static_cast<bool>(function.numeric_data)) return executeFunction(function.getNumericValue<uint32_t>(), args, startPos);
         else return executeFunction(function.name, args, startPos);
     }
@@ -8966,7 +8968,7 @@ Value Parser::parseObjectPropertyAccess(bool doExecute, bool set) {
     }
 }
 Value Parser::lazy(const Value& val) {
-    if (val.type == DataType::LAZY) return callFunction(val, {}, currentToken().start, doExecute);
+    if (val.type == DataType::LAZY || val.type == DataType::DYNAMIC) return callFunction(val, {}, currentToken().start, doExecute);
     return val;
 }
 std::pair<Value, Value::Property> Parser::accessProperty(const Value& obj, const std::string& propName, const Access& requestAccess) {
@@ -9418,7 +9420,7 @@ Value Parser::getGlobal(const std::string& name) {
     var.variable = name;
     var.varType = VariableType::GLOBAL;
     var.isConst = isGlobalConst(name);
-    if (var.type == DataType::LAZY) {
+    if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
         Value v = callFunction(var, {}, currentToken().start, doExecute);
         v.isVariable = true;
         v.variable = name;
@@ -9480,7 +9482,7 @@ Value Parser::getLocal(uint64_t scope, const std::string& name) {
             var.variable = name;
             var.varType = VariableType::LOCAL;
             var.isConst = isLocalConst(scope, name);
-            if (var.type == DataType::LAZY) {
+            if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
                 Value v = callFunction(var, {}, currentToken().start, doExecute);
                 v.isVariable = true;
                 v.variable = name;
@@ -9539,7 +9541,7 @@ Value Parser::resolveVariableValueWithScopes(const std::string& varName, const b
         auto constIt = constVars.find(varName);
         var.isConst = (constIt != constVars.end() && constIt->second);
 
-        if (var.type == DataType::LAZY) {
+        if (var.type == DataType::LAZY || var.type == DataType::DYNAMIC) {
             Value v = callFunction(var, {}, currentToken().start, doExecute);
             v.isVariable = true;
             v.variable = varName;
@@ -10274,6 +10276,13 @@ Value Parser::createLazy(std::function<Value(const std::vector<Value>&)> func, c
     result.name = name;
     uint64_t id = setLazy_(result);
     result.setComplexData<uint64_t>(id);
+    return result;
+}
+Value Parser::createDynamic(std::function<Value(const std::vector<Value>&)> func, const std::string& name) {
+    Value result = createFunction(func);
+    result.type = DataType::DYNAMIC;
+    result.string_value = result.name;
+    result.name = name;
     return result;
 }
 
