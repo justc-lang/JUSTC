@@ -33,6 +33,8 @@ SOFTWARE.
 #include <system_error>
 #include <vector>
 
+#include "../justo.hpp"
+
 namespace JUSTO_Parser {
 namespace {
 

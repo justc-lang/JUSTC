@@ -43,6 +43,8 @@ SOFTWARE.
 #include "json.hpp"
 #endif
 
+#include "../justo.hpp"
+
 namespace {
 
 Value makeJUSTOCompatibleValue(const Value& value) {
