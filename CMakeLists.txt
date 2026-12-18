@@ -388,6 +388,11 @@ if(LZMA_LIB)
     target_link_libraries(justc_core PRIVATE ${LZMA_LIB})
 endif()
 
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+target_link_libraries(justc_core PRIVATE
+    OpenSSL::Crypto
+)
+
 if(MSVC)
     target_include_directories(justc_core PRIVATE 
         ${CMAKE_CURRENT_SOURCE_DIR}/WindowLib

@@ -51,7 +51,8 @@ sudo apt-get install -y \
     libsnappy-dev \
     libbz2-dev \
     liblzma-dev \
-    zlib1g-dev
+    zlib1g-dev \
+    libssl-dev
 
 sudo apt-get install -y python3 python3-dev python3-setuptools autoconf automake autoconf-archive make binutils || true
 
