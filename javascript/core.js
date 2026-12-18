@@ -782,6 +782,20 @@ SOFTWARE.
         },
     };
 
+    JUSTC.Logged = false;
+    JUSTC.LogVersion = function() {
+        try {
+            if (!JUSTC.Logged && JUSTC.Public.version) {
+                CONSOLE.log(
+                    `%c JUSTC %c v${JUSTC.Public.version} `,
+                    "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                    "background: #444; color: #ddd; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;"
+                );
+                JUSTC.Logged = true;
+            }
+        } catch (_) {}
+    };
+
     JUSTC.ScriptsAdded = [];
     JUSTC.UNPKG = 'https://unpkg.com/justc/';
     JUSTC.Config = {
@@ -848,6 +862,7 @@ SOFTWARE.
                 'number',
                 [], []
             ) === 1;
+            JUSTC.LogVersion();
         } else {
             JUSTC.Initialized = false;
         }
