@@ -71,6 +71,70 @@ CEREAL_INCLUDE="-I./_deps/cereal-src/include"
 ZLIB_FLAGS="-s USE_ZLIB=1"
 BZIP2_FLAGS="-s USE_BZIP2=1"
 
+OPENSSL_VERSION="3.5.7"
+OPENSSL_SOURCE="_deps/openssl-$OPENSSL_VERSION"
+OPENSSL_PREFIX="$PWD/openssl"
+if [ ! -f "$OPENSSL_PREFIX/lib/libcrypto.a" ] || [ ! -f "$OPENSSL_PREFIX/include/openssl/evp.h" ]; then
+    echo "::group::Building minimal OpenSSL for Emscripten..."
+
+    mkdir -p _deps
+    if [ ! -f "$OPENSSL_SOURCE/Configure" ]; then
+        rm -rf "$OPENSSL_SOURCE"
+        git clone --depth 1 --branch "openssl-$OPENSSL_VERSION" \
+            https://github.com/openssl/openssl.git "$OPENSSL_SOURCE"
+    fi
+
+    rm -rf "$OPENSSL_PREFIX"
+    mkdir -p "$OPENSSL_PREFIX"
+
+    cd "$OPENSSL_SOURCE"
+
+    env \
+        CC=emcc \
+        AR=emar \
+        RANLIB=emranlib \
+        CFLAGS="-O3 -flto -ffunction-sections -fdata-sections" \
+        CPPFLAGS="-DOPENSSL_NO_ASM" \
+        ./Configure linux-generic32 \
+            --prefix="$OPENSSL_PREFIX" \
+            --openssldir="$OPENSSL_PREFIX/ssl" \
+            --libdir=lib \
+            no-asm \
+            no-shared \
+            no-module \
+            no-tests \
+            no-apps \
+            no-docs \
+            no-ssl \
+            no-dtls \
+            no-threads \
+            no-thread-pool \
+            no-async \
+            no-engine \
+            no-dso \
+            no-legacy \
+            no-comp \
+            no-zlib \
+            no-sock \
+            no-posix-io \
+            no-stdio \
+            no-ui-console
+
+    emmake make -j"$(nproc)" build_libs
+    emmake make install_dev
+
+    cd ../..
+
+    if [ ! -f "$OPENSSL_PREFIX/lib/libcrypto.a" ] || [ ! -f "$OPENSSL_PREFIX/include/openssl/evp.h" ]; then
+        echo "::error::OpenSSL build did not produce libcrypto.a and its headers"
+        exit 1
+    fi
+
+    echo "::endgroup::"
+else
+    echo "::notice::OpenSSL found"
+fi
+
 if [ ! -f "zstd/lib/libzstd.a" ]; then
     echo "::group::Building zstd for Emscripten..."
     git clone --depth 1 --branch v1.5.6 https://github.com/facebook/zstd.git
@@ -160,6 +224,7 @@ ZSTD_FLAGS="-Izstd/lib -Lzstd/lib -lzstd"
 LZ4_FLAGS="-Ilz4/lib -Llz4/lib -llz4"
 SNAPPY_FLAGS="-Isnappy -Isnappy/build -Lsnappy/build -lsnappy"
 LZMA_FLAGS="-Ixz/include -Lxz/build -llzma"
+OPENSSL_FLAGS="-Iopenssl/include -Lopenssl/lib -lcrypto"
 
 if [ -f "zstd/lib/libzstd.a" ]; then
     COMPRESSION_FLAGS="$COMPRESSION_FLAGS $ZSTD_FLAGS"
@@ -246,6 +311,7 @@ COMMON_FLAGS="-s EXPORTED_FUNCTIONS=[\"_malloc\",\"_free\",\"_registerFunction\"
 -I./third-party \
 $LUAU_INCLUDE $CEREAL_INCLUDE \
 $COMPRESSION_FLAGS \
+$OPENSSL_FLAGS \
 -I./third-party/promise-cpp/include \
 -DPROMISE_HEADONLY \
 -DPROMISE_MULTITHREAD=0 \

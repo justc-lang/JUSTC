@@ -36,9 +36,7 @@ SOFTWARE.
 
 #include <zlib.h>
 #include <lzma.h>
-#ifndef __EMSCRIPTEN__
-    #include <openssl/evp.h>
-#endif
+#include <openssl/evp.h>
 
 namespace HASH {
 
@@ -75,20 +73,16 @@ namespace HASH {
         static constexpr uint8_t emptyData = 0;
         const void* input = size == 0 ? &emptyData : data;
 
-        #ifndef __EMSCRIPTEN__
-            if (
-                EVP_Digest(
-                    input,
-                    size,
-                    result.data(),
-                    &resultSize,
-                    EVP_sha256(),
-                    nullptr
-                ) != 1
-            ) throw std::runtime_error("SHA256 calculation failed");
-        #else
-            throw std::runtime_error("SHA256 is not supported on JUSTC WebAssembly builds");
-        #endif
+        if (
+            EVP_Digest(
+                input,
+                size,
+                result.data(),
+                &resultSize,
+                EVP_sha256(),
+                nullptr
+            ) != 1
+        ) throw std::runtime_error("SHA256 calculation failed");
 
         if (resultSize != result.size()) throw std::runtime_error("Unexpected SHA256 digest size");
 
