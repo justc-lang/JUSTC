@@ -25,7 +25,7 @@ const package = {
     engines: {
         node: ">=22.0.0"
     },
-    homepage: "https://just.js.org/justc",
+    homepage: "https://justc.is-a.dev/",
     files: [
         "index.js",
         "index.d.ts",

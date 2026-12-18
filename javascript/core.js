@@ -2068,7 +2068,7 @@ SOFTWARE.
                                 }
                                 break;
                             case 'help':
-                                CONSOLE.info('https://just.js.org/justc');
+                                CONSOLE.info('https://justc.is-a.dev');
                                 break;
                             case 'run':
                                 if (args.length < 3 ||![

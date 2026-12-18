@@ -31,8 +31,8 @@ GITHUB_EVENT="${2:-release}"
 
 JUSTC_VERSION=$(justc --raw-version 2>/dev/null || echo "undefined")
 JUSTC_NAME="The JUSTC Programming Language"
-JUSTC_WEBSITE="https://just.js.org/justc"
-JUSTC_LICENSE_LINK="https://just.js.org/justc/license.txt"
+JUSTC_WEBSITE="https://justc.is-a.dev"
+JUSTC_LICENSE_LINK="https://justc.is-a.dev/license.txt"
 JUSTC_LICENSE="MIT License. $JUSTC_LICENSE_LINK"
 
 COPYRIGHT_YEARS="2025-2026"
