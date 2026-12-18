@@ -25,6 +25,7 @@
 set -e
 
 HEADER=$(cat header.txt)
+FOOTER=$(cat footer.txt)
 TARGET=$(cat dir.txt)
 rm -f header.js dir.txt
 
@@ -34,6 +35,7 @@ for FILE in "$TARGET"/*.js; do
     {
         echo "$HEADER"
         cat "$FILE"
+        echo "$FOOTER"
     } > temp.js && mv temp.js "$FILE"
 
     echo "::notice::Updated $FILE"

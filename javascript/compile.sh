@@ -558,7 +558,7 @@ core/justo.hpp core/entry/types.hpp core/entry/impl.hpp core/serializer/justo.hp
 core/loader/justb.hpp javascript/core.js javascript/core.d.ts core/just.config.js core/cli.js core/lang/luau.cpp core/built-in/window/window.cpp core/built-in/window/window.hpp \
 core/built-in/compression/compression.hpp core/numtypes.h"
 
-OUTPUT_URL="https://just.js.org/justc/$SAFE_DIR"
+OUTPUT_URL="https://justc.is-a.dev/$SAFE_DIR"
 
 for file in $SOURCE_FILES; do
     if [ -f "$file" ]; then
@@ -575,7 +575,7 @@ cp javascript/index.d.txt $JSOUT_DIR/JUSTC/javascript/core.d.ts
 cp javascript/cli.js.txt $JSOUT_DIR/JUSTC/javascript/cli.js
 cp javascript/help.js $JSOUT_DIR/JUSTC/javascript/help.js
 echo "{\"version\":3,\"file\":\"$OUTPUT_URL/justc.js\",\"sources\":$(cat $srcfile),\"mappings\":\"\"}" > $JSOUT_DIR/justc.js.map
-printf "%s\n//# sourceMappingURL=$OUTPUT_URL/justc.js.map" "$(cat $JSOUT_DIR/justc.js)" > temp.js && mv temp.js "$JSOUT_DIR/justc.js"
+echo "\n//# sourceMappingURL=$OUTPUT_URL/justc.js.map" > footer.txt
 
 mv javascript/test.html $JSOUT_DIR/test.html
 mv javascript/test.css $JSOUT_DIR/docs.css

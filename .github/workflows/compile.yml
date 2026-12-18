@@ -599,7 +599,7 @@ jobs:
           path: javascript_output
       - name: Finalize
         if: github.event_name != 'schedule'
-        run: bash javascript/header.sh
+        run: bash javascript/finalize.sh
       - name: Upload compiled files
         if: github.event_name != 'schedule'
         uses: actions/upload-artifact@v4
