@@ -575,7 +575,7 @@ cp javascript/index.d.txt $JSOUT_DIR/JUSTC/javascript/core.d.ts
 cp javascript/cli.js.txt $JSOUT_DIR/JUSTC/javascript/cli.js
 cp javascript/help.js $JSOUT_DIR/JUSTC/javascript/help.js
 echo "{\"version\":3,\"file\":\"$OUTPUT_URL/justc.js\",\"sources\":$(cat $srcfile),\"mappings\":\"\"}" > $JSOUT_DIR/justc.js.map
-echo "\n//# sourceMappingURL=$OUTPUT_URL/justc.js.map" > footer.txt
+echo "//# sourceMappingURL=$OUTPUT_URL/justc.js.map" > footer.txt
 
 mv javascript/test.html $JSOUT_DIR/test.html
 mv javascript/test.css $JSOUT_DIR/docs.css
