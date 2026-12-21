@@ -398,80 +398,6 @@ jobs:
           path: ${{ github.workspace }}/build/justc.exe
           retention-days: 1
 
-  compile-macos:
-    runs-on: macos-latest
-    timeout-minutes: ${{ github.event_name == 'schedule' && 10 || 120 }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install dependencies
-        run: |
-          brew install libidn2 pkg-config boost icu4c
-          if [ ! -f /opt/homebrew/lib/libidn2.dylib ] && [ -f /opt/homebrew/lib/libidn2.0.dylib ]; then
-            ln -sf /opt/homebrew/lib/libidn2.0.dylib /opt/homebrew/lib/libidn2.dylib
-          fi
-          brew install libx11 libxrandr libxinerama libxcursor libxi
-          brew install zstd lz4 snappy bzip2 xz zlib
-      - name: Configure with explicit library path
-        run: |
-          export LDFLAGS="-L/opt/homebrew/lib"
-          export CPPFLAGS="-I/opt/homebrew/include"
-          export PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig:/opt/homebrew/lib/pkgconfig:$PKG_CONFIG_PATH"
-          cmake -B build -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_EXE_LINKER_FLAGS="-L/opt/homebrew/lib" \
-            -DCMAKE_SHARED_LINKER_FLAGS="-L/opt/homebrew/lib" \
-            -DCMAKE_PREFIX_PATH="$(brew --prefix icu4c)"
-      - name: Fix QuickJS version conflict
-        run: rm -f build/_deps/quickjs-src/version
-      - name: Build
-        if: github.event_name != 'schedule'
-        run: cmake --build build --config Release
-      - name: Upload CLI
-        if: github.event_name != 'schedule'
-        uses: actions/upload-artifact@v4
-        with:
-          name: justc-macos-cli
-          path: build/justc
-          retention-days: 1
-      - name: Build (exclude Luau)
-        if: github.event_name == 'release'
-        run: |
-          rm -rf build_exclude_luau
-          cmake -B build_exclude_luau -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-L/opt/homebrew/lib" -DCMAKE_SHARED_LINKER_FLAGS="-L/opt/homebrew/lib" -DCMAKE_PREFIX_PATH="$(brew --prefix icu4c)" -DJUSTC_NOLUAU=ON
-          rm -f build_exclude_luau/_deps/quickjs-src/version
-          cmake --build build_exclude_luau --config Release
-      - name: Upload CLI (without Luau)
-        if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
-        with:
-          name: justc-macos-cli-exclude-luau
-          path: build_exclude_luau/justc
-      - name: Build (exclude Cereal)
-        if: github.event_name == 'release'
-        run: |
-          rm -rf build_exclude_luau
-          cmake -B build_exclude_luau -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-L/opt/homebrew/lib" -DCMAKE_SHARED_LINKER_FLAGS="-L/opt/homebrew/lib" -DCMAKE_PREFIX_PATH="$(brew --prefix icu4c)" -DJUSTC_NOCEREAL=ON
-          rm -f build_exclude_luau/_deps/quickjs-src/version
-          cmake --build build_exclude_luau --config Release
-      - name: Upload CLI (without Cereal)
-        if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
-        with:
-          name: justc-macos-cli-exclude-justb
-          path: build_exclude_luau/justc
-      - name: Build (exclude Luau & Cereal)
-        if: github.event_name == 'release'
-        run: |
-          rm -rf build_exclude_luau
-          cmake -B build_exclude_luau -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-L/opt/homebrew/lib" -DCMAKE_SHARED_LINKER_FLAGS="-L/opt/homebrew/lib" -DCMAKE_PREFIX_PATH="$(brew --prefix icu4c)" -DJUSTC_NOLUAU=ON -DJUSTC_NOCEREAL=ON
-          rm -f build_exclude_luau/_deps/quickjs-src/version
-          cmake --build build_exclude_luau --config Release
-      - name: Upload CLI (without Luau & Cereal)
-        if: github.event_name == 'release'
-        uses: actions/upload-artifact@v4
-        with:
-          name: justc-macos-cli-exclude-justb-luau
-          path: build_exclude_luau/justc
-
   test-linux:
     runs-on: ubuntu-latest
     needs: compile-linux
@@ -680,7 +606,6 @@ jobs:
       [
         compile-linux,
         compile-windows,
-        compile-macos,
         compile-wasm
       ]
     runs-on: ubuntu-latest
@@ -725,26 +650,6 @@ jobs:
       with:
         name: justc-windows-cli-exclude-justb-luau
         path: windows_cli_min
-    - name: JUSTC macOS
-      uses: actions/download-artifact@v4
-      with:
-        name: justc-macos-cli
-        path: macos_cli
-    - name: JUSTC macOS (exclude Luau)
-      uses: actions/download-artifact@v4
-      with:
-        name: justc-macos-cli-exclude-luau
-        path: macos_cli_noluau
-    - name: JUSTC macOS (exclude JUSTB)
-      uses: actions/download-artifact@v4
-      with:
-        name: justc-macos-cli-exclude-justb
-        path: macos_cli_nojustb
-    - name: JUSTC macOS (exclude JUSTB & Luau)
-      uses: actions/download-artifact@v4
-      with:
-        name: justc-macos-cli-exclude-justb-luau
-        path: macos_cli_min
     - name: JUSTC WebAssembly
       uses: actions/download-artifact@v4
       with:
@@ -773,17 +678,6 @@ jobs:
         zip -r ../justc-windows.zip .
         cd ..
 
-        mkdir macos_zip
-        cp macos_cli/justc macos_zip/justc
-        cp macos_cli_noluau/justc macos_zip/justc-exclude-luau
-        cp macos_cli_nojustb/justc macos_zip/justc-exclude-justb
-        cp macos_cli_min/justc macos_zip/justc-exclude-justb-luau
-        cp javascript_wasm/README.md macos_zip/README.md
-        cp javascript_wasm/LICENSE macos_zip/LICENSE.txt
-        cd macos_zip
-        zip -r ../justc-macos.zip .
-        cd ..
-
         mkdir wasm_zip
         cp -r javascript_wasm/* wasm_zip/
         mv wasm_zip/LICENSE wasm_zip/LICENSE.txt
@@ -796,5 +690,4 @@ jobs:
         files: |
           justc-ubuntu.zip
           justc-windows.zip
-          justc-macos.zip
           justc-wasm.zip
