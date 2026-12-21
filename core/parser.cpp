@@ -8306,6 +8306,10 @@ Value Parser::callFunction(const Value& function, const std::vector<Value>& args
         }
     }
 
+    if (function.isVariable) {
+        functionContext[function.variable] = function;
+    }
+
     for (Value importedVar : function.array_elements) {
         functionContext[importedVar.name] = importedVar;
     }
