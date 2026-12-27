@@ -173,6 +173,13 @@ using namespace promise;
 #define FUNCTION_ID_NAME "__function_id"
 #endif
 
+#include "<uuid_v4/uuid_v4.h>"
+UUIDv4::UUIDGenerator<std::mt19937_64> uuidGenerator;
+
+#ifndef WINDOWID_PREFIX
+#define WINDOWID_PREFIX "__justc_window_"
+#endif
+
 constexpr uint32_t hash_fnv1a(std::string_view str) {
     uint32_t hash = 0x811c9dc5;
     for (char c : str) {
@@ -949,7 +956,7 @@ Parser::Parser(
     canAllowJS(allowJavaScript ? true : canAllowJS), scriptName(scriptName), scriptType(scriptType), asJSON(false), isJSONArray(false),
     endOfScript("."), returnValue(DataType::UNKNOWN), isFunction(isFunction), chartype(chartype), currentScope(0), rootIndex(0),
     parsertype(parsertype), nextStructConstructor(0), nextIndex(0), throwError(false), hasWindow(false), optimizationError(false),
-    isCompileTime(isCompileTime)
+    isCompileTime(isCompileTime), parserID(uuidGenerator.getUUID())
 {
     if (parsertype == ParserType::OPTIMIZE) {
         doExecute = false;
@@ -1579,6 +1586,13 @@ Parser::Parser(
     memoryProperties["functions"] = builtinObjectFunction("memory.functions");
     memoryProperties["pointers"] = builtinObjectFunction("memory.pointers");
     builtinObject("memory", memoryProperties);
+
+    std::unordered_map<std::string, Value> uuid4Properties;
+    uuid4Properties["str"] = builtinObjectFunction("UUIDv4.str");
+    uuid4Properties["bytes"] = builtinObjectFunction("UUIDv4.bytes");
+    uuid4Properties["load"] = builtinObjectFunction("UUIDv4.load");
+    uuid4Properties["parse"] = builtinObjectFunction("UUIDv4.parse");
+    builtinObject("UUIDv4", uuid4Properties);
 
     Value isCompileTimeValue = Value::createBoolean(isCompileTime || parsertype == ParserType::OPTIMIZE);
     isCompileTimeValue.name = "isCompileTime";
@@ -4267,12 +4281,11 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             return Value::createNumber(Math::Random(args[0].number_value, args[1].number_value));
         }
         case "Window"_h: {
+            hasWindow = true;
             #ifndef __EMSCRIPTEN__
-                hasWindow = true;
                 std::vector<Value> defArgs( {Value::createJsonObject({})} );
                 Value windowHandle = JUSTCWindow::Create(args.empty() ? defArgs : args, this);
                 std::unordered_map<std::string, Value> obj;
-                obj["_handle"] = windowHandle;
                 
                 obj["show"] = createFunction([windowHandle](const std::vector<Value>& args) -> Value {
                     bool success = JUSTCWindow::showWindow(windowHandle.getNumericValue<uint64_t>());
@@ -4459,8 +4472,70 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 Value result = Value::createJsonObject(obj);
                 result.name = "Window";
                 return result;
+
             #else
-                throw std::runtime_error("JUSTC Window is not supported in WebAssembly builds.");
+                #ifdef __JUSTC_WEB__
+                    int width = 800, height = 600, x = 100, y = 100;
+                    bool resizable = true, visible = true;
+                    std::string title = "JUSTC Window";
+
+                    if (!args.empty() && args[0].type == DataType::JSON_OBJECT) {
+                        auto props = args[0].properties;
+
+                        auto it = props.find("title");
+                        if (it != props.end()) title = v(it->second).toString();
+                        
+                        it = props.find("x");
+                        if (it != props.end()) x = static_cast<int>(v(it->second).toNumber());
+                        
+                        it = props.find("y");
+                        if (it != props.end()) y = static_cast<int>(v(it->second).toNumber());
+                        
+                        it = props.find("width");
+                        if (it != props.end()) width = static_cast<int>(v(it->second).toNumber());
+                        
+                        it = props.find("height");
+                        if (it != props.end()) height = static_cast<int>(v(it->second).toNumber());
+                        
+                        it = props.find("resizable");
+                        if (it != props.end()) resizable = v(it->second).toBoolean();
+                        
+                        it = props.find("visible");
+                        if (it != props.end()) visible = v(it->second).toBoolean();
+                    }
+
+                    std::string windowID = WINDOWID_PREFIX + uuidGenerator.getUUID().str();
+                    Value windowString = Value::createString(
+                        "<div style=\"background-color:#FFF;width:" + std::to_string(width) + 
+                        "px;height:" + std::to_string(height) + 
+                        "px;position:fixed;z-index:2147483647;top:" + std::to_string(y) + 
+                        "px;left:" + std::to_string(x) + "px;\" id=\"" + windowID + 
+                        "\"><span>" + title + "</span><canvas id=\"" + windowID + 
+                        "_canvas\"></canvas></div>"
+                    );
+                    std::unordered_map<std::string, Value> obj;
+
+                    obj["show"] = createFunction([windowID, windowString](const std::vector<Value>& args) -> Value {
+                        show_window(windowID.c_str(), windowString.c_str());
+                        return Value::createBoolean(true);
+                    }, "Window.show");
+
+                    obj["hide"] = createFunction([windowID](const std::vector<Value>& args) -> Value {
+                        hide_window(windowID.c_str());
+                        return Value::createBoolean(true);
+                    }, "Window.hide");
+
+                    obj["close"] = createFunction([windowID](const std::vector<Value>& args) -> Value {
+                        close_window(windowID.c_str());
+                        return Value::createBoolean(true);
+                    }, "Window.close");
+                    
+                    Value result = Value::createJsonObject(obj);
+                    result.name = "Window";
+                    return result;
+                #else
+                    throw std::runtime_error("JUSTC Window is not supported in WebAssembly builds.");
+                #endif
             #endif
         }
         case "task.wait"_h: {
@@ -4527,6 +4602,9 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             result.name = "memory.pointers";
             return result;
         }
+        
+        case "UUIDv4.str"_h: return stringToValue(uuidGenerator.getUUID().str());
+        case "UUIDv4.bytes"_h: return stringToValue(uuidGenerator.getUUID().bytes());
 
         default: break;
     }
@@ -6017,6 +6095,16 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 result.setComplexData(arr);
                 result.name = "UInt8 Array";
                 return result;
+            }
+
+            case "UUIDv4.load"_h: {
+                UUIDv4::UUID uuid4(args[0].toString());
+                return stringToValue(uuid4.str());
+            }
+            case "UUIDv4.parse"_h: {
+                UUIDv4::UUID uuid4;
+                uuid4.fromStr(args[0].toString());
+                return stringToValue(uuid4.bytes());
             }
 
             default: break;
@@ -10218,18 +10306,14 @@ uint64_t Parser::builtinClass(const std::string& name) {
 void Parser::builtinClasses() {
     std::unordered_map<std::string, uint64_t> BIM;
     if (!getBIC()) {
-        #ifndef __EMSCRIPTEN__
-            BIM["Window"] = builtinClass("Window");
-        #endif
+        BIM["Window"] = builtinClass("Window");
         BIM["Promise"] = builtinClass("Promise");
         BIM["Error"] = builtinClass("Error");
         setBIM(BIM);
         setBIC(true);
     } else {
         BIM = getBIM();
-        #ifndef __EMSCRIPTEN__
-            fromBIM(BIM, "Window");
-        #endif
+        fromBIM(BIM, "Window");
         fromBIM(BIM, "Promise");
         fromBIM(BIM, "Error");
     }

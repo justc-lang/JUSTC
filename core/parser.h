@@ -51,6 +51,7 @@ SOFTWARE.
 #include <boost/multiprecision/cpp_bin_float.hpp>
 #include <boost/math/constants/constants.hpp>
 #include <tuple>
+#include "<uuid_v4/uuid_v4.h>"
 
 #ifdef _MSC_VER
     #define JUSTC_HAS_INT128 0
@@ -1597,6 +1598,8 @@ public:
     bool optimizationError;
 
     static std::string makeError(const std::string& error);
+
+    UUIDv4::UUID parserID;
 };
 
 #endif

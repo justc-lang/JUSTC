@@ -61,4 +61,28 @@ EM_JS(void, warn_int128, (const char* position, const char* timestamp), {
     console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ') C++ int128 overflow at ', UTF8ToString(position));
 });
 
+#ifdef __JUSTC_WEB__
+
+EM_JS(void, show_window, (const char* handle, const char* div), {
+    const w = document.getElementById(UTF8ToString(handle));
+    if (w != null) w.style.display = 'block';
+    else {
+        const e = document.createElement('div');
+        e.innerHTML = UTF8ToString(div);
+        document.body.append(e.firstChild);
+    }
+});
+
+EM_JS(void, hide_window, (const char* handle), {
+    const w = document.getElementById(UTF8ToString(handle));
+    if (w != null) w.style.display = 'none';
+});
+
+EM_JS(void, close_window, (const char* handle), {
+    const w = document.getElementById(UTF8ToString(handle));
+    if (w != null) w.remove();
+});
+
+#endif
+
 #endif
