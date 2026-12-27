@@ -2,6 +2,7 @@
 MIT License
 
 Copyright (c) 2018 Xavier "Crashoz" Launey
+Modified by JustDeveloper for Emscripten/WebAssembly compatibility (2026)
 */
 
 #pragma once
@@ -54,7 +55,11 @@ void inline m128itos(__m128i x, char* mem) {
   __m256i resd = _mm256_shuffle_epi8(res, dash_shuffle);
   resd = _mm256_or_si256(resd, dash);
 
-  _mm256_storeu_si256((__m256i*)mem, betole256(resd));
+  #ifdef __EMSCRIPTEN__
+    _mm256_storeu_si256((__m256i_u*)mem, betole256(resd));
+  #else
+    _mm256_storeu_si256((__m256i*)mem, betole256(resd));
+  #endif
   *(uint16_t*)(mem+16) = betole16(static_cast<uint16_t>(_mm256_extract_epi16(res, 7)));
   *(uint32_t*)(mem+32) = betole32(_mm256_extract_epi32(res, 7));
 }
@@ -67,7 +72,11 @@ __m128i inline stom128i(const char* mem) {
   // Remove dashes and pack hex ascii bytes in a 256-bits int
   const __m256i dash_shuffle = _mm256_set_epi32(0x80808080, 0x0f0e0d0c, 0x0b0a0908, 0x06050403, 0x80800f0e, 0x0c0b0a09, 0x07060504, 0x03020100);
 
-  __m256i x = betole256(_mm256_loadu_si256((__m256i*)mem));
+  #ifdef __EMSCRIPTEN__
+    __m256i x = betole256(_mm256_loadu_si256((const __m256i_u*)mem));
+  #else
+    __m256i x = betole256(_mm256_loadu_si256((__m256i*)mem));
+  #endif
   x = _mm256_shuffle_epi8(x, dash_shuffle);
   x = _mm256_insert_epi16(x, betole16(*(uint16_t*)(mem+16)), 7);
   x = _mm256_insert_epi32(x, betole32(*(uint32_t*)(mem+32)), 7);
