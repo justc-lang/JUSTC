@@ -6103,7 +6103,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             }
             case "UUIDv4.parse"_h: {
                 UUIDv4::UUID uuid4;
-                uuid4.fromStr(args[0].toString());
+                uuid4.fromStr(args[0].toString().c_str());
                 return stringToValue(uuid4.bytes());
             }
 
