@@ -4516,7 +4516,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                     std::unordered_map<std::string, Value> obj;
 
                     obj["show"] = createFunction([windowID, windowString](const std::vector<Value>& args) -> Value {
-                        show_window(windowID.c_str(), windowString.c_str());
+                        show_window(windowID.c_str(), windowString.toString().c_str());
                         return Value::createBoolean(true);
                     }, "Window.show");
 
