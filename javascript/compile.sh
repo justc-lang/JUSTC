@@ -317,8 +317,7 @@ $OPENSSL_FLAGS \
 -DPROMISE_MULTITHREAD=0 \
 -s USE_BOOST_HEADERS=1 \
 -Wl,-u,scalbnl \
--msse4.1 \
--mavx2"
+-msimd128 -mavx2"
 
 WEB_FLAGS="-s ENVIRONMENT=web,worker \
 -s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau','emscripten_sleep']"

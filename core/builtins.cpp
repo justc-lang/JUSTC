@@ -129,4 +129,6 @@ const std::vector<std::string> builtinfunctions = {
     "BFloat16Array::size", "Float128Array::size",
     "Float256Array::size", "Float512Array::size",
     "Float1024Array::size",
+
+    "UUIDv4.str", "UUIDv4.bytes", "UUIDv4.load", "UUIDv4.parse",
 };
