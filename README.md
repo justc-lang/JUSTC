@@ -170,6 +170,10 @@ https://github.com/RobLoach/quickjs-cmake/blob/master/LICENSE
 - [Snappy](https://github.com/google/snappy) by [Google](https://github.com/google) — Licensed under the BSD-3-Clause license: <br>
 Copyright (c) 2011, Google Inc. All rights reserved. <br>
 
+- [uuid_v4](https://github.com/crashoz/uuid_v4) by [Crashoz](https://github.com/crashoz) — Licensed under the MIT License: <br>
+Copyright (c) 2018 Xavier "Crashoz" Launey. <br>
+https://github.com/crashoz/uuid_v4/blob/master/LICENSE
+
 - [XZ Utils](https://github.com/tukaani-project/xz) by The XZ Utils authors and contributors — Licensing varies by component and version. <br>
 See the [official licensing information](https://github.com/tukaani-project/xz/blob/master/COPYING).
 
@@ -204,8 +208,8 @@ https://github.com/facebook/zstd/blob/dev/COPYING
 - Special thanks to the authors and maintainers of:
   **Boost**, **bzip2**, **Cereal**, **CPR**, **ICU**, 
   **Luau**, **LZ4**, **nlohmann/json**, **Promise-cpp**, 
-  **QuickJS**, **QuickJS CMake**, **Snappy**, **XZ Utils**,
-  **zlib** and **Zstandard**
+  **QuickJS**, **QuickJS CMake**, **Snappy**, **uuid_v4**,
+  **XZ Utils**, **zlib** and **Zstandard**
   for their excellent work, which made JUSTC possible.
 
 ---

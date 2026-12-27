@@ -412,6 +412,9 @@ Dependencies:
       https://github.com/RobLoach/quickjs-cmake/blob/master/LICENSE
     - Snappy by Google - Licensed under the BSD-3-Clause License:
       Copyright (c) 2011, Google Inc. All rights reserved.
+    - uuid_v4 by Crashoz - Licensed under the MIT License:
+      Copyright (c) 2018 Xavier "Crashoz" Launey.
+      https://github.com/crashoz/uuid_v4/blob/master/LICENSE
     - XZ Utils by The XZ Utils authors and contributors.
       Licensing varies by component and version.
       See https://github.com/tukaani-project/xz/blob/master/COPYING
@@ -443,7 +446,7 @@ Acknowledgements:
     For more information, see https://www.oracle.com/legal/trademarks/
   - Special thanks to the authors and maintainers of:
     Boost, bzip2, Cereal, CPR, ICU, Luau, LZ4, nlohmann/json, Promise-cpp,
-    QuickJS, QuickJS CMake, Snappy, XZ Utils, zlib and Zstandard
+    QuickJS, QuickJS CMake, Snappy, uuid_v4, XZ Utils, zlib and Zstandard
     for their excellent work, which made JUSTC possible.
 
 )" << std::endl;

@@ -350,7 +350,7 @@ extern "C" {
 
 char* lexer(const char* input, const char* outputMode) {
     if (input == nullptr) return nullptr;
-    std::string mode(outputMode == nullptr || outputMode == "justb" ? "justo" : outputMode);
+    std::string mode(outputMode == nullptr || std::string_view(outputMode) == "justb" ? "justo" : outputMode);
 
     try {
         auto parsed = Lexer::parse(input, true);
