@@ -324,6 +324,18 @@ void Utility::Debug(const std::string& message) {
     #endif
 }
 
+std::string Utility::value2console(const Value& value) {
+    return _stringifyValue(value, 0);
+}
+std::string Utility::args2console(const std::vector<Value>& args) {
+    std::stringstream ss;
+    for (size_t i = 0; i < args.size(); i++) {
+        if (i > 0) ss << " ";
+        ss << value2console(args[i]);
+    }
+    return ss.str();
+}
+
 std::string Utility::escapeJUSTCString(const std::string& str) {
     return str; // TODO: 1. escape sequences in JUSTC; 2. this function
 }

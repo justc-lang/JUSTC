@@ -30,7 +30,7 @@ const std::vector<std::string> builtins = {
     "charType", "JUSTC", "JUSTO", "Luau",
     "JavaScript", "math", "script", "JSON",
     "HTTP", "system", "task", "memory", 
-    "isCompileTime", "UUIDv4"
+    "isCompileTime", "UUIDv4", "console",
 };
 const std::vector<std::string> builtinfunctions = {
     "TIME", "backslash", "version", "valueof", 
@@ -131,4 +131,7 @@ const std::vector<std::string> builtinfunctions = {
     "Float1024Array::size",
 
     "UUIDv4.str", "UUIDv4.bytes", "UUIDv4.load", "UUIDv4.parse",
+
+    "console.log", "console.warn", "console.error", "console.notice",
+    "console.debug",
 };

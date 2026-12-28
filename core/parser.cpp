@@ -1594,6 +1594,14 @@ Parser::Parser(
     uuid4Properties["parse"] = builtinObjectFunction("UUIDv4.parse");
     builtinObject("UUIDv4", uuid4Properties);
 
+    std::unordered_map<std::string, Value> consoleProperties;
+    consoleProperties["log"] = builtinObjectFunction("console.log");
+    consoleProperties["warn"] = builtinObjectFunction("console.warn");
+    consoleProperties["error"] = builtinObjectFunction("console.error");
+    consoleProperties["notice"] = builtinObjectFunction("console.notice");
+    consoleProperties["debug"] = builtinObjectFunction("console.debug");
+    builtinObject("console", consoleProperties);
+
     Value isCompileTimeValue = Value::createBoolean(isCompileTime || parsertype == ParserType::OPTIMIZE);
     isCompileTimeValue.name = "isCompileTime";
     variables["isCompileTime"] = isCompileTimeValue;
@@ -6105,6 +6113,27 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 UUIDv4::UUID uuid4;
                 uuid4.fromStr(args[0].toString().c_str());
                 return stringToValue(uuid4.bytes());
+            }
+
+            case "console.log"_h: {
+                Utility::Log(Utility::args2console(args));
+                return Value::createNull();
+            }
+            case "console.warn"_h: {
+                Utility::Warn(Utility::args2console(args));
+                return Value::createNull();
+            }
+            case "console.error"_h: {
+                Utility::Error(Utility::args2console(args));
+                return Value::createNull();
+            }
+            case "console.notice"_h: {
+                Utility::Notice(Utility::args2console(args));
+                return Value::createNull();
+            }
+            case "console.debug"_h: {
+                Utility::Debug(Utility::args2console(args));
+                return Value::createNull();
             }
 
             default: break;
