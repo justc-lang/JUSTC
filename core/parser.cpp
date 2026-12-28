@@ -1602,6 +1602,13 @@ Parser::Parser(
     consoleProperties["debug"] = builtinObjectFunction("console.debug");
     builtinObject("console", consoleProperties);
 
+    std::unordered_map<std::string, Value> timeProperties;
+    timeProperties["utc"] = builtinObjectFunction("time.utc");
+    timeProperties["utcMilli"] = builtinObjectFunction("time.utcMilli");
+    timeProperties["utcMicro"] = builtinObjectFunction("time.utcMicro");
+    timeProperties["utcNano"] = builtinObjectFunction("time.utcNano");
+    builtinObject("time", timeProperties);
+
     Value isCompileTimeValue = Value::createBoolean(isCompileTime || parsertype == ParserType::OPTIMIZE);
     isCompileTimeValue.name = "isCompileTime";
     variables["isCompileTime"] = isCompileTimeValue;
@@ -4613,6 +4620,11 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
         
         case "UUIDv4.str"_h: return stringToValue(uuidGenerator.getUUID().str());
         case "UUIDv4.bytes"_h: return stringToValue(uuidGenerator.getUUID().bytes());
+
+        case "time.utc"_h: return Value::createNumberWithType(Utility::get_unix_seconds(), NumericType::INT64);
+        case "time.utcMilli"_h: return Value::createNumberWithType(Utility::get_unix_millis(), NumericType::INT64);
+        case "time.utcMicro"_h: return Value::createNumberWithType(Utility::get_unix_micros(), NumericType::INT64);
+        case "time.utcNano"_h: return Value::createNumberWithType(Utility::get_unix_nanos(), NumericType::INT64);
 
         default: break;
     }

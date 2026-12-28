@@ -40,6 +40,7 @@ SOFTWARE.
 #include <vector>
 #include <cstring>
 #include <type_traits>
+#include <chrono>
 
 class Utility {
 private:
@@ -309,6 +310,18 @@ public:
     static Value rshift(const Value& left, const Value& right);
     static Value pow(const Value& left, const Value& right);
     static Value fmod(const Value& left, const Value& right);
+
+    template <typename Duration>
+    static int64_t get_unix_time() {
+        using namespace std::chrono;
+        return duration_cast<Duration>(
+            system_clock::now().time_since_epoch()
+        ).count();
+    }
+    static int64_t get_unix_seconds() { return get_unix_time<std::chrono::seconds>(); }
+    static int64_t get_unix_millis()  { return get_unix_time<std::chrono::milliseconds>(); }
+    static int64_t get_unix_micros()  { return get_unix_time<std::chrono::microseconds>(); }
+    static int64_t get_unix_nanos()   { return get_unix_time<std::chrono::nanoseconds>(); }
 };
 class UnicodeUtility {
 private:

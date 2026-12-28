@@ -31,6 +31,7 @@ const std::vector<std::string> builtins = {
     "JavaScript", "math", "script", "JSON",
     "HTTP", "system", "task", "memory", 
     "isCompileTime", "UUIDv4", "console",
+    "time",
 };
 const std::vector<std::string> builtinfunctions = {
     "TIME", "backslash", "version", "valueof", 
@@ -134,4 +135,6 @@ const std::vector<std::string> builtinfunctions = {
 
     "console.log", "console.warn", "console.error", "console.notice",
     "console.debug",
+
+    "time.utc", "time.utcMilli", "time.utcMicro", "time.utcNano",
 };
