@@ -21,6 +21,12 @@ Modified by JustDeveloper for Emscripten/WebAssembly compatibility (2026)
 
 #include "endianness.h"
 
+#ifdef __EMSCRIPTEN__
+  #define UUID_V4_ALIGN
+#else
+  #define UUID_V4_ALIGN alignas(16)
+#endif
+
 namespace UUIDv4 {
 
 /*
@@ -236,7 +242,7 @@ class UUID {
     }
 
   private:
-    alignas(16) uint8_t data[16];
+    UUID_V4_ALIGN uint8_t data[16];
 };
 
 /*
