@@ -325,6 +325,7 @@ void Utility::Debug(const std::string& message) {
 }
 
 std::string Utility::value2console(const Value& value) {
+    if (value.type == DataType::STRING) return value.string_value;
     return _stringifyValue(value, 0);
 }
 std::string Utility::args2console(const std::vector<Value>& args) {
@@ -367,16 +368,18 @@ std::string Utility::_stringifyValue(const Value& value, int indentLevel) {
             return value.string_value;
 
         case DataType::BOOLEAN:
-            return value.boolean_value ? "y" : "n";
+            return value.boolean_value ? "true" : "false";
 
         case DataType::NULL_TYPE:
-            return "";
+            return "null";
 
         case DataType::NOT_A_NUMBER:
             return "NaN";
 
         case DataType::INFINITE:
             return "Infinity";
+        case DataType::NINFINITE:
+            return "-Infinity";
 
         case DataType::JUSTC_OBJECT:
         case DataType::JSON_OBJECT:
