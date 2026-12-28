@@ -27,193 +27,192 @@ SOFTWARE.
 #pragma once
 
 #ifdef __EMSCRIPTEN__
+    #include <emscripten.h>
 
-#include <emscripten.h>
+    EM_JS(char*, unicode_upper_js, (const char* input), {
+        const s = UTF8ToString(input);
+        const r = s.toUpperCase();
 
-EM_JS(char*, unicode_upper_js, (const char* input), {
-    const s = UTF8ToString(input);
-    const r = s.toUpperCase();
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
 
-    return ptr;
-});
+    EM_JS(char*, unicode_lower_js, (const char* input), {
+        const s = UTF8ToString(input);
+        const r = s.toLowerCase();
 
-EM_JS(char*, unicode_lower_js, (const char* input), {
-    const s = UTF8ToString(input);
-    const r = s.toLowerCase();
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
 
-    return ptr;
-});
+    EM_JS(char*, unicode_nfc_js, (const char* input), {
+        const r = UTF8ToString(input).normalize("NFC");
 
-EM_JS(char*, unicode_nfc_js, (const char* input), {
-    const r = UTF8ToString(input).normalize("NFC");
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
+    EM_JS(char*, unicode_nfd_js, (const char* input), {
+        const r = UTF8ToString(input).normalize("NFD");
 
-    return ptr;
-});
-EM_JS(char*, unicode_nfd_js, (const char* input), {
-    const r = UTF8ToString(input).normalize("NFD");
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
+    EM_JS(char*, unicode_nfkc_js, (const char* input), {
+        const r = UTF8ToString(input).normalize("NFKC");
 
-    return ptr;
-});
-EM_JS(char*, unicode_nfkc_js, (const char* input), {
-    const r = UTF8ToString(input).normalize("NFKC");
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
+    EM_JS(char*, unicode_nfkd_js, (const char* input), {
+        const r = UTF8ToString(input).normalize("NFKD");
 
-    return ptr;
-});
-EM_JS(char*, unicode_nfkd_js, (const char* input), {
-    const r = UTF8ToString(input).normalize("NFKD");
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
 
-    return ptr;
-});
+    EM_JS(int, unicode_equals_ignore_case_js, (const char* left, const char* right), {
+        const a = UTF8ToString(left);
+        const b = UTF8ToString(right);
 
-EM_JS(int, unicode_equals_ignore_case_js, (const char* left, const char* right), {
-    const a = UTF8ToString(left);
-    const b = UTF8ToString(right);
+        return a.toLocaleLowerCase() === b.toLocaleLowerCase();
+    });
 
-    return a.toLocaleLowerCase() === b.toLocaleLowerCase();
-});
+    EM_JS(int, unicode_codepoint_length_js, (const char* input), {
+        return Array.from(UTF8ToString(input)).length;
+    });
+    EM_JS(char*, unicode_codepoint_reverse_js, (const char* input), {
+        const r = Array.from(UTF8ToString(input)).reverse().join("");
 
-EM_JS(int, unicode_codepoint_length_js, (const char* input), {
-    return Array.from(UTF8ToString(input)).length;
-});
-EM_JS(char*, unicode_codepoint_reverse_js, (const char* input), {
-    const r = Array.from(UTF8ToString(input)).reverse().join("");
+        const len = lengthBytesUTF8(r) + 1;
+        const ptr = _malloc(len);
+        stringToUTF8(r, ptr, len);
 
-    const len = lengthBytesUTF8(r) + 1;
-    const ptr = _malloc(len);
-    stringToUTF8(r, ptr, len);
+        return ptr;
+    });
+    EM_JS(char*, unicode_codepoint_slice_js, (const char* input, int start, int end), {
+        const arr = Array.from(UTF8ToString(input));
+        const len = arr.length;
 
-    return ptr;
-});
-EM_JS(char*, unicode_codepoint_slice_js, (const char* input, int start, int end), {
-    const arr = Array.from(UTF8ToString(input));
-    const len = arr.length;
+        if (start < 0) start += len;
+        if (end < 0) end += len;
 
-    if (start < 0) start += len;
-    if (end < 0) end += len;
+        start = Math.max(0, Math.min(start, len));
+        end = Math.max(0, Math.min(end, len));
 
-    start = Math.max(0, Math.min(start, len));
-    end = Math.max(0, Math.min(end, len));
-
-    let reverse = false;
-    if (start > end) {
-        const tmp = start;
-        start = end;
-        end = tmp;
-        reverse = true;
-    }
-
-    let result = arr.slice(start, end);
-    if (reverse) result.reverse();
-    result = result.join("");
-
-    const bytes = lengthBytesUTF8(result) + 1;
-    const ptr = _malloc(bytes);
-    stringToUTF8(result, ptr, bytes);
-
-    return ptr;
-});
-
-EM_JS(int, unicode_grapheme_length_js, (const char* input), {
-    const arr = Array.from(new Intl.Segmenter(
-        undefined,
-        {granularity: "grapheme"}
-    ).segment(UTF8ToString(input)));
-
-    return arr.length;
-});
-EM_JS(char*, unicode_grapheme_reverse_js, (const char* input), {
-    const arr = Array.from(new Intl.Segmenter(
-        undefined,
-        {granularity: "grapheme"}
-    ).segment(UTF8ToString(input)),
-        x => x.segment
-    );
-    const result = arr.reverse().join("");
-
-    const bytes = lengthBytesUTF8(result) + 1;
-    const ptr = _malloc(bytes);
-    stringToUTF8(result, ptr, bytes);
-
-    return ptr;
-});
-EM_JS(char*, unicode_grapheme_slice_js, (const char* input, int start, int end), {
-    const arr = Array.from(new Intl.Segmenter(
-        undefined,
-        {granularity: "grapheme"}
-    ).segment(UTF8ToString(input)),
-        x => x.segment
-    );
-    const len = arr.length;
-
-    if (start < 0) start += len;
-    if (end < 0) end += len;
-
-    start = Math.max(0, Math.min(start, len));
-    end = Math.max(0, Math.min(end, len));
-
-    let reverse = false;
-    if (start > end) {
-        const tmp = start;
-        start = end;
-        end = tmp;
-        reverse = true;
-    }
-
-    let result = arr.slice(start, end);
-    if (reverse) result.reverse();
-    result = result.join("");
-
-    const bytes = lengthBytesUTF8(result) + 1;
-    const ptr = _malloc(bytes);
-    stringToUTF8(result, ptr, bytes);
-
-    return ptr;
-});
-
-EM_JS(int, unicode_is_whitespace_js, (const char* input), {
-    const s = UTF8ToString(input);
-
-    if (s.length === 0) return 1;
-
-    for (const ch of s) {
-        const cp = ch.codePointAt(0);
-
-        if (!/\\p{White_Space}/u.test(ch)) {
-            return 0;
+        let reverse = false;
+        if (start > end) {
+            const tmp = start;
+            start = end;
+            end = tmp;
+            reverse = true;
         }
-    }
 
-    return 1;
-});
+        let result = arr.slice(start, end);
+        if (reverse) result.reverse();
+        result = result.join("");
+
+        const bytes = lengthBytesUTF8(result) + 1;
+        const ptr = _malloc(bytes);
+        stringToUTF8(result, ptr, bytes);
+
+        return ptr;
+    });
+
+    EM_JS(int, unicode_grapheme_length_js, (const char* input), {
+        const arr = Array.from(new Intl.Segmenter(
+            undefined,
+            {granularity: "grapheme"}
+        ).segment(UTF8ToString(input)));
+
+        return arr.length;
+    });
+    EM_JS(char*, unicode_grapheme_reverse_js, (const char* input), {
+        const arr = Array.from(new Intl.Segmenter(
+            undefined,
+            {granularity: "grapheme"}
+        ).segment(UTF8ToString(input)),
+            x => x.segment
+        );
+        const result = arr.reverse().join("");
+
+        const bytes = lengthBytesUTF8(result) + 1;
+        const ptr = _malloc(bytes);
+        stringToUTF8(result, ptr, bytes);
+
+        return ptr;
+    });
+    EM_JS(char*, unicode_grapheme_slice_js, (const char* input, int start, int end), {
+        const arr = Array.from(new Intl.Segmenter(
+            undefined,
+            {granularity: "grapheme"}
+        ).segment(UTF8ToString(input)),
+            x => x.segment
+        );
+        const len = arr.length;
+
+        if (start < 0) start += len;
+        if (end < 0) end += len;
+
+        start = Math.max(0, Math.min(start, len));
+        end = Math.max(0, Math.min(end, len));
+
+        let reverse = false;
+        if (start > end) {
+            const tmp = start;
+            start = end;
+            end = tmp;
+            reverse = true;
+        }
+
+        let result = arr.slice(start, end);
+        if (reverse) result.reverse();
+        result = result.join("");
+
+        const bytes = lengthBytesUTF8(result) + 1;
+        const ptr = _malloc(bytes);
+        stringToUTF8(result, ptr, bytes);
+
+        return ptr;
+    });
+
+    EM_JS(int, unicode_is_whitespace_js, (const char* input), {
+        const s = UTF8ToString(input);
+
+        if (s.length === 0) return 1;
+
+        for (const ch of s) {
+            const cp = ch.codePointAt(0);
+
+            if (!/\\p{White_Space}/u.test(ch)) {
+                return 0;
+            }
+        }
+
+        return 1;
+    });
 
 #endif

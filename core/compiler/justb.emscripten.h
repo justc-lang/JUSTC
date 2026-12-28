@@ -27,10 +27,24 @@ SOFTWARE.
 #pragma once
 
 #ifdef __EMSCRIPTEN__
-#include <emscripten.h>
+    #include <emscripten.h>
 
-EM_JS(void, error_compile_justb, (const char* err), {
-    console.error('[JUSTC] JUSTB compilation error: ' + UTF8ToString(err));
-});
+    #ifndef __JUSTC_WEB__
+
+        EM_JS(void, error_compile_justb, (const char* err), {
+            console.error('[JUSTC] JUSTB compilation error: ' + UTF8ToString(err));
+        });
+
+    #else
+
+        EM_JS(void, error_compile_justb, (const char* err), {
+            console.error(
+                "%c JUSTC %c Error: JUSTB compilation error: " + UTF8ToString(err) + " ",
+                "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                "background: #4b1e1e; color: #ec9595; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;"
+            );
+        });
+        
+    #endif
 
 #endif

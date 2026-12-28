@@ -27,10 +27,64 @@ SOFTWARE.
 #pragma once
 
 #ifdef __EMSCRIPTEN__
-#include <emscripten.h>
+    #include <emscripten.h>
 
-EM_JS(void, console_warn, (const char* timestamp, const char* warning), {
-    console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + warning);
-});
+    #ifndef __JUSTC_WEB__
+
+        EM_JS(void, console_log, (const char* timestamp, const char* message), {
+            console.log('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
+        });
+        EM_JS(void, console_warn, (const char* timestamp, const char* message), {
+            console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
+        });
+        EM_JS(void, console_err, (const char* timestamp, const char* message), {
+            console.error('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
+        });
+        EM_JS(void, console_notice, (const char* timestamp, const char* message), {
+            console.info('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
+        });
+        EM_JS(void, console_debug, (const char* timestamp, const char* message), {
+            console.debug('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
+        });
+
+    #else
+    
+        EM_JS(void, console_log, (const char* timestamp, const char* message), {
+            console.log(
+                "%c JUSTC: %c " + UTF8ToString(message) + " %c\n(" + UTF8ToString(timestamp) + ")",
+                "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                "background: #222; color: #eee; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;", "font-size: 10px;"
+            );
+        });
+        EM_JS(void, console_warn, (const char* timestamp, const char* message), {
+            console.warn(
+                "%c JUSTC Warning: %c " + UTF8ToString(message) + " %c\n(" + UTF8ToString(timestamp) + ")",
+                "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                "background: #4b2e1e; color: #ecbf95; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;", "font-size: 10px;"
+            );
+        });
+        EM_JS(void, console_err, (const char* timestamp, const char* message), {
+            console.error(
+                "%c JUSTC Error: %c " + UTF8ToString(message) + " %c\n(" + UTF8ToString(timestamp) + ")",
+                "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                "background: #4b1e1e; color: #ec9595; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;", "font-size: 10px;"
+            );
+        });
+        EM_JS(void, console_notice, (const char* timestamp, const char* message), {
+            console.info(
+                "%c JUSTC Notice: %c " + UTF8ToString(message) + " %c\n(" + UTF8ToString(timestamp) + ")",
+                "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                "background: #1e284b; color: #95a9ec; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;", "font-size: 10px;"
+            );
+        });
+        EM_JS(void, console_debug, (const char* timestamp, const char* message), {
+            console.debug(
+                "%c JUSTC Debug: %c " + UTF8ToString(message) + " %c\n(" + UTF8ToString(timestamp) + ")",
+                "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+                "background: #eee; color: #222; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;", "font-size: 10px;"
+            );
+        });
+        
+    #endif
 
 #endif

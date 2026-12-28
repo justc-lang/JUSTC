@@ -268,15 +268,59 @@ std::unordered_map<std::string, std::string> Utility::ParseHeaders(const std::st
 
 std::string Utility::defaultHTTPAccept = "text/*, application/x-justc, application/json, application/lua, application/hocon, application/xml, application/yaml, */*";
 
-void Utility::Warn(const std::string& warning) {
+void Utility::Log(const std::string& message) {
     #ifdef __EMSCRIPTEN__
-    console_warn(Parser::getCurrentTimestamp().c_str(), warning.c_str());
+        console_log(Parser::getCurrentTimestamp().c_str(), message.c_str());
     #else
-    if (isGitHubActions()) {
-        std::cout << "::warning::" + warning << std::endl;
-    } else {
-        std::cout << "JUSTC: Warning: " + warning << std::endl;
-    }
+        if (isGitHubActions()) {
+            std::cout << message << std::endl;
+        } else {
+            std::cout << "JUSTC: " + message << std::endl;
+        }
+    #endif
+}
+void Utility::Warn(const std::string& message) {
+    #ifdef __EMSCRIPTEN__
+        console_warn(Parser::getCurrentTimestamp().c_str(), message.c_str());
+    #else
+        if (isGitHubActions()) {
+            std::cout << "::warning::" + message << std::endl;
+        } else {
+            std::cout << "JUSTC Warning: " + message << std::endl;
+        }
+    #endif
+}
+void Utility::Error(const std::string& message) {
+    #ifdef __EMSCRIPTEN__
+        console_err(Parser::getCurrentTimestamp().c_str(), message.c_str());
+    #else
+        if (isGitHubActions()) {
+            std::cout << "::error::" + message << std::endl;
+        } else {
+            std::cout << "JUSTC Error: " + message << std::endl;
+        }
+    #endif
+}
+void Utility::Notice(const std::string& message) {
+    #ifdef __EMSCRIPTEN__
+        console_notice(Parser::getCurrentTimestamp().c_str(), message.c_str());
+    #else
+        if (isGitHubActions()) {
+            std::cout << "::notice::" + message << std::endl;
+        } else {
+            std::cout << "JUSTC Notice: " + message << std::endl;
+        }
+    #endif
+}
+void Utility::Debug(const std::string& message) {
+    #ifdef __EMSCRIPTEN__
+        console_debug(Parser::getCurrentTimestamp().c_str(), message.c_str());
+    #else
+        if (isGitHubActions()) {
+            std::cout << "::debug::" + message << std::endl;
+        } else {
+            std::cout << "JUSTC Debug: " + message << std::endl;
+        }
     #endif
 }
 

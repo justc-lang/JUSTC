@@ -794,7 +794,7 @@ SOFTWARE.
     JUSTC.LogVersion = function() {
         try {
             if (!JUSTC.Logged && JUSTC.Public.version) {
-                CONSOLE.log(
+                if (isBrowser) CONSOLE.log(
                     `%c JUSTC %c v${JUSTC.Public.version} `,
                     "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
                     "background: #444; color: #ddd; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;"

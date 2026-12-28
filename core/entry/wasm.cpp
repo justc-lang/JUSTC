@@ -60,6 +60,37 @@ extern "C" __attribute__((used)) long double scalbnl(long double x, int n) {
     return static_cast<long double>(std::scalbn(static_cast<double>(x), n));
 }
 
+void throw_error(const std::string& error) {
+    console_error(error.c_str());
+    throw std::runtime_error(error);
+}
+
+EM_JS(void, browser_error, (const char* what), {
+    console.error(
+        "%c JUSTC %c Error: " + UTF8ToString(what) + " ",
+        "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
+        "background: #4b1e1e; color: #ec9595; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;"
+    );
+});
+void js_throw_error(const std::string& error) {
+    #ifdef __JUSTC_WEB__
+        browser_error(error.c_str());
+        throw std::runtime_error(error);
+    #else
+        throw_error(error);
+    #endif
+}
+void env_error(const std::string& error) {
+    js_throw_error("JUSTC cannot be used in this environment: " + error);
+}
+void js_error(const std::string& error) {
+    #ifdef __JUSTC_WEB__
+        browser_error(error.c_str());
+    #else
+        console_error(error.c_str());
+    #endif
+}
+
 #endif
 
 std::string outputString(const std::string& mode, const ParseResult& result) {
@@ -678,13 +709,12 @@ int has_luau(const char* src, const char* loc, const char* ptc, const bool b, co
     #ifdef __EMSCRIPTEN__
         #ifdef __JUSTC_WEB__
             if (b) {
-                if (std::string_view(ptc) != "https") throw std::runtime_error("Unsafe protocol.");
-                console_error(src);
+                if (std::string_view(ptc) != "https") env_error("Unsafe protocol.");
                 console_error(loc);
-                if (d && std::string_view(loc) != "just.js.org") throw std::runtime_error("Compromised environment.");
-            } else throw std::runtime_error("Expected browser environment" + std::string(n ? ", got Node.js environment." : "."));
+                if (d && std::string_view(loc) != "just.js.org") env_error("Compromised environment.");
+            } else env_error("Expected browser environment" + std::string(n ? ", got Node.js environment." : "."));
         #else
-            if (b) throw std::runtime_error("Expected " + std::string(n ? "Node.js" : "non-browser") + " environment" + std::string(n ? ", got browser environment." : "."));
+            if (b) env_error("Expected " + std::string(n ? "Node.js" : "non-browser") + " environment" + std::string(n ? ", got browser environment." : "."));
         #endif
     #endif
     #ifdef JUSTC_NOLUAU
@@ -703,7 +733,7 @@ char* internal_luau_eval(const char* code) {
         return strdup(out.c_str());
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         std::stringstream ss;
         ss << "6" << e.what();
@@ -727,7 +757,7 @@ char* internal_zlib_comp(const char* data, int level) {
         return strdup(v2c(ZLIB::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -738,7 +768,7 @@ char* internal_zlib_dcmp(const char* data) {
         return strdup(v2c(ZLIB::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -749,7 +779,7 @@ char* internal_gzip_comp(const char* data, int level) {
         return strdup(v2c(GZIP::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -760,7 +790,7 @@ char* internal_gzip_dcmp(const char* data) {
         return strdup(v2c(GZIP::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -771,7 +801,7 @@ char* internal_bzip2_comp(const char* data, int level) {
         return strdup(v2c(BZIP2::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -782,7 +812,7 @@ char* internal_bzip2_dcmp(const char* data) {
         return strdup(v2c(BZIP2::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -793,7 +823,7 @@ char* internal_lzma_comp(const char* data, int level) {
         return strdup(v2c(LZMA::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -804,7 +834,7 @@ char* internal_lzma_dcmp(const char* data) {
         return strdup(v2c(LZMA::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -815,7 +845,7 @@ char* internal_zstd_comp(const char* data, int level) {
         return strdup(v2c(ZSTD::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -826,7 +856,7 @@ char* internal_zstd_dcmp(const char* data) {
         return strdup(v2c(ZSTD::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -837,7 +867,7 @@ char* internal_lz4_comp(const char* data, int level) {
         return strdup(v2c(LZ4::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -848,7 +878,7 @@ char* internal_lz4_dcmp(const char* data) {
         return strdup(v2c(LZ4::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -859,7 +889,7 @@ char* internal_snappy_comp(const char* data, int level) {
         return strdup(v2c(SNAPPY::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -870,7 +900,7 @@ char* internal_snappy_dcmp(const char* data) {
         return strdup(v2c(SNAPPY::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -881,7 +911,7 @@ char* internal_deflate_comp(const char* data, int level) {
         return strdup(v2c(DEFLATE::CompressU8(c2v(data), level)));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
@@ -892,7 +922,7 @@ char* internal_deflate_dcmp(const char* data) {
         return strdup(v2c(DEFLATE::DecompressU8(c2v(data))));
     } catch (const std::exception& e) {
         #ifdef __EMSCRIPTEN__
-            console_error(e.what());
+            js_error(e.what());
         #endif
         return strdup(e.what());
     }
