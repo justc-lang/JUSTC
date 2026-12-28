@@ -1607,6 +1607,12 @@ Parser::Parser(
     timeProperties["utcMilli"] = builtinObjectFunction("time.utcMilli");
     timeProperties["utcMicro"] = builtinObjectFunction("time.utcMicro");
     timeProperties["utcNano"] = builtinObjectFunction("time.utcNano");
+    timeProperties["timezone"] = builtinObjectFunction("time.timezone");
+    timeProperties["timezoneSeconds"] = builtinObjectFunction("time.timezoneSeconds");
+    timeProperties["local"] = builtinObjectFunction("time.local");
+    timeProperties["localMilli"] = builtinObjectFunction("time.localMilli");
+    timeProperties["localMicro"] = builtinObjectFunction("time.localMicro");
+    timeProperties["localNano"] = builtinObjectFunction("time.localNano");
     builtinObject("time", timeProperties);
 
     Value isCompileTimeValue = Value::createBoolean(isCompileTime || parsertype == ParserType::OPTIMIZE);
@@ -4625,6 +4631,12 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
         case "time.utcMilli"_h: return Value::createNumberWithType(Utility::get_unix_millis(), NumericType::INT64);
         case "time.utcMicro"_h: return Value::createNumberWithType(Utility::get_unix_micros(), NumericType::INT64);
         case "time.utcNano"_h: return Value::createNumberWithType(Utility::get_unix_nanos(), NumericType::INT64);
+        case "time.timezone"_h: return stringToValue(Utility::get_timezone_offset_string());
+        case "time.timezoneSeconds"_h: return Value::createNumberWithType(Utility::get_timezone_offset_seconds(), NumericType::INT64);
+        case "time.local"_h: return Value::createNumberWithType(Utility::get_local_seconds(), NumericType::INT64);
+        case "time.localMilli"_h: return Value::createNumberWithType(Utility::get_local_millis(), NumericType::INT64);
+        case "time.localMicro"_h: return Value::createNumberWithType(Utility::get_local_micros(), NumericType::INT64);
+        case "time.localNano"_h: return Value::createNumberWithType(Utility::get_local_nanos(), NumericType::INT64);
 
         default: break;
     }

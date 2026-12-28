@@ -137,4 +137,6 @@ const std::vector<std::string> builtinfunctions = {
     "console.debug",
 
     "time.utc", "time.utcMilli", "time.utcMicro", "time.utcNano",
+    "time.local", "time.localMilli", "time.localMicro", 
+    "time.localNano", "time.timezone", "time.timezoneSeconds",
 };

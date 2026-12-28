@@ -41,11 +41,28 @@ SOFTWARE.
 #include <cstring>
 #include <type_traits>
 #include <chrono>
+#include <ctime>
+#include <cstdio>
 
 class Utility {
 private:
     static std::string _stringifyValue(const Value& value, int indentLevel = 0);
     static std::string _stringifyValue(const Value::Property& value, int indentLevel = 0);
+
+    static void safe_gmtime(const std::time_t* t, std::tm* out) {
+        #if defined(_WIN32)
+            gmtime_s(out, t);
+        #else
+            gmtime_r(t, out);
+        #endif
+    }
+    static void safe_localtime(const std::time_t* t, std::tm* out) {
+        #if defined(_WIN32)
+            localtime_s(out, t);
+        #else
+            localtime_r(t, out);
+        #endif
+    }
 public:
     template<typename Op>
     static inline std::string stringMath(
@@ -322,6 +339,48 @@ public:
     static int64_t get_unix_millis()  { return get_unix_time<std::chrono::milliseconds>(); }
     static int64_t get_unix_micros()  { return get_unix_time<std::chrono::microseconds>(); }
     static int64_t get_unix_nanos()   { return get_unix_time<std::chrono::nanoseconds>(); }
+
+    static int64_t get_timezone_offset_seconds() {
+        std::time_t now = std::time(nullptr);
+        std::tm utc_tm{};
+        std::tm local_tm{};
+
+        safe_gmtime(&now, &utc_tm);
+        safe_localtime(&now, &local_tm);
+
+        utc_tm.tm_isdst = 0;
+        local_tm.tm_isdst = -1;
+
+        std::time_t utc_as_local = std::mktime(&utc_tm);
+        std::time_t local_as_local = std::mktime(&local_tm);
+
+        return static_cast<int64_t>(std::difftime(local_as_local, utc_as_local));
+    }
+    static std::string get_timezone_offset_string() {
+        int64_t offset_sec = get_timezone_offset_seconds();
+        char sign = (offset_sec >= 0) ? '+' : '-';
+        int64_t abs_sec = (offset_sec >= 0) ? offset_sec : -offset_sec;
+
+        int hours = static_cast<int>(abs_sec / 3600);
+        int minutes = static_cast<int>((abs_sec % 3600) / 60);
+
+        char buf[8];
+        std::snprintf(buf, sizeof(buf), "%c%02d:%02d", sign, hours, minutes);
+        return std::string(buf);
+    }
+
+    template <typename Duration>
+    static int64_t get_local_time() {
+        using namespace std::chrono;
+        auto now_utc = system_clock::now().time_since_epoch();
+        auto offset = seconds(get_timezone_offset_seconds());
+        return duration_cast<Duration>(now_utc + offset).count();
+    }
+    static int64_t get_local_seconds() { return get_local_time<std::chrono::seconds>(); }
+    static int64_t get_local_millis()  { return get_local_time<std::chrono::milliseconds>(); }
+    static int64_t get_local_micros()  { return get_local_time<std::chrono::microseconds>(); }
+    static int64_t get_local_nanos()   { return get_local_time<std::chrono::nanoseconds>(); }
+
 };
 class UnicodeUtility {
 private:
