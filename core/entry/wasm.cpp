@@ -674,7 +674,19 @@ void cleanup() {
     globalParser->cleanup();
 }
 
-int has_luau() {
+int has_luau(const char* src, const char* loc, const char* ptc, const bool b, const bool d, const bool n) {
+    #ifdef __EMSCRIPTEN__
+        #ifdef __JUSTC_WEB__
+            if (b) {
+                if (std::string_view(ptc) != "https") throw std::runtime_error("Unsafe protocol.");
+                console_error(src);
+                console_error(loc);
+                if (d && std::string_view(loc) != "just.js.org") throw std::runtime_error("Compromised environment.");
+            } else throw std::runtime_error("Expected browser environment" + std::string(n ? ", got Node.js environment." : "."));
+        #else
+            if (b) throw std::runtime_error("Expected " + std::string(n ? "Node.js" : "non-browser") + " environment" + std::string(n ? ", got browser environment." : "."));
+        #endif
+    #endif
     #ifdef JUSTC_NOLUAU
         return 0;
     #else

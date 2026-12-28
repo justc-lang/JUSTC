@@ -81,12 +81,16 @@ SOFTWARE.
     const UI8A      = isBrowser ? globalThis_.Uint8Array    : Uint8Array;
     const AB        = isBrowser ? globalThis_.ArrayBuffer   : ArrayBuffer;
     const NUMBER    = isBrowser ? globalThis_.Number        : Number;
+    const TXTDECDR  = isBrowser ? globalThis_.TextDecoder   : TextDecoder;
 
     const isSafari = isBrowser ? /^((?!chrome|android).)*safari/i.test(globalThis_.navigator.userAgent) : false;
     const isNode   = isModule ? typeof process !== 'undefined' && process.versions && process.versions.node : false;
     if (isBrowser && !SCRIPT) throw new JUSTC.Error(JUSTC.Errors.environment);
 
-    const isDev = isBrowser && globalThis_.window.location.hostname == 'just.js.org' && DOCUMENT.documentElement.getAttribute('JUSTC') == 'dev';
+    const loc = isBrowser ? globalThis_.window.location : {};
+    const hn = isBrowser ? loc.hostname : '';
+    const ptc = STRING(isBrowser ? loc.protocol : '').replace(/[:|\/| ]+/g,'');
+    const isDev = isBrowser && hn == 'just.js.org' && DOCUMENT.documentElement.getAttribute('JUSTC') == 'dev' && ptc == 'https';
 
     JUSTC.VERSION = null;
     JUSTC['+VERSION'] = null;
@@ -123,10 +127,11 @@ SOFTWARE.
         Luau: 'To run Luau, use the standard JUSTC build. The current build excludes Luau.',
         numInput: 'Argument 1 should be a number.',
         arrInput: 'Argument 1 should be an array with two items: [boolean, string].',
+        disabled: 'JUSTC cannot be used in this environment:'
     };
 
     if (isBrowser) {
-        JUSTC.Checks.sysFunc(OBJECT, ARRAY, __URL__, STRING, ERR, MAP, BLOB, FETCH, INT, PROMISE, ISNAN, ISFINITE, BIGINT, TXTENCDR, UI8A, AB);
+        JUSTC.Checks.sysFunc(OBJECT, ARRAY, __URL__, STRING, ERR, MAP, BLOB, FETCH, INT, PROMISE, ISNAN, ISFINITE, BIGINT, TXTENCDR, UI8A, AB, TXTDECDR);
         JUSTC.Checks.sysObj(json_, CONSOLE, globalThis_, DOCUMENT, INTL, MATH);
         if (!isSafari) JUSTC.Checks.sysFunc(
             OBJECT.entries, OBJECT.defineProperty, OBJECT.freeze,
@@ -156,6 +161,7 @@ SOFTWARE.
     JUSTC.HasLuau = false;
     JUSTC.JUSTB_JS_API = false;
     JUSTC.Asyncify = true;
+    JUSTC.Disabled = false;
 
     JUSTC.Deprecated = {
         parse: true,
@@ -165,6 +171,8 @@ SOFTWARE.
         parseAsync: true,
         executeAsync: true
     };
+
+    JUSTC.Website = 'https://justc.is-a.dev';
 
     if (!isBrowser && !JUSTC.JUSTC && !JUSTC.WASM && JUSTC.NodeWASM) {JUSTC.JUSTC = JUSTC.NodeWASM}
     else if (isBrowser && globalThis_.__justc__) throw new JUSTC.Error(JUSTC.Errors.environment);
@@ -258,7 +266,7 @@ SOFTWARE.
                 codeUnits.push(code);
             }
             
-            return String.fromCharCode(...codeUnits);
+            return STRING.fromCharCode(...codeUnits);
         },
 
         _chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',
@@ -345,7 +353,7 @@ SOFTWARE.
         },
 
         random: function() {
-            return this._chars[MATH.round(MATH.random() * 64)]
+            return this._chars[MATH.floor(MATH.random() * 64)]
         },
         byte: function() {
             return this.random() + this.random() + this.random() + this.random()
@@ -827,7 +835,7 @@ SOFTWARE.
                 }
                 JUSTC.JUSTC = globalThis_.__justc__;
             } catch (error) {
-                JUSTC.Console("error", JUSTC.Errors.fetchWasm, error);
+                JUSTC.Console("error", JUSTC.Errors.fetchWasm, new JUSTC.Error(error));
             }
         }
         try {
@@ -837,34 +845,44 @@ SOFTWARE.
             delete JUSTC.JUSTC;
             JUSTC.Initialized = true;
         } catch (error) {
-            JUSTC.Console("error", JUSTC.Errors.wasmFailed, error);
+            JUSTC.Console("error", JUSTC.Errors.wasmFailed, new JUSTC.Error(error));
             JUSTC.Initialized = false;
         }
     };
     JUSTC.InitWASM = async function InitializeJUSTC(excludeLuau, attempt = 0) {
-        while (!JUSTC.WASM) {
-            attempt++;
-            await JUSTC.Initialize(excludeLuau);
-            if (attempt > 10) {
-                JUSTC.Initialized = false;
-                throw new JUSTC.Error(JUSTC.Errors.wasmInitFailed);
-            }
-        };
-        if (JUSTC.WASM) {
-            for (const [_unused, prfunc] of OBJECT.entries(JUSTC.PrivateFunctions.All)) {
-                if (prfunc.NeedsWASM && !JUSTC.PrivateFunctions.Available.includes(prfunc.Name)) {
-                    JUSTC.PrivateFunctions.Available.push(prfunc.Name);
+        if (JUSTC.Disabled) JUSTC.Initialized = false;
+        else {
+            while (!JUSTC.WASM) {
+                attempt++;
+                await JUSTC.Initialize(excludeLuau);
+                if (attempt > 10) {
+                    JUSTC.Initialized = false;
+                    throw new JUSTC.Error(JUSTC.Errors.wasmInitFailed);
                 }
+            };
+            if (JUSTC.WASM) {
+                for (const [_unused, prfunc] of OBJECT.entries(JUSTC.PrivateFunctions.All)) {
+                    if (prfunc.NeedsWASM && !JUSTC.PrivateFunctions.Available.includes(prfunc.Name)) {
+                        JUSTC.PrivateFunctions.Available.push(prfunc.Name);
+                    }
+                }
+                JUSTC.Initialized = true;
+                try {
+                    JUSTC.HasLuau = JUSTC.WASM.ccall(
+                        'has_luau',
+                        'number',
+                        ['string', 'string', 'string', 'boolean', 'boolean', 'boolean'],
+                        [SCRIPT, hn, ptc, isBrowser, isDev, isNode]
+                    ) === 1;
+                } catch (error) {
+                    JUSTC.Initialized = false;
+                    JUSTC.Disabled = true;
+                    JUSTC.Console("error", JUSTC.Errors.disabled, error);
+                }
+                JUSTC.LogVersion();
+            } else {
+                JUSTC.Initialized = false;
             }
-            JUSTC.Initialized = true;
-            JUSTC.HasLuau = JUSTC.WASM.ccall(
-                'has_luau',
-                'number',
-                [], []
-            ) === 1;
-            JUSTC.LogVersion();
-        } else {
-            JUSTC.Initialized = false;
         }
     };
     JUSTC.IgnoreLogs = [
@@ -1035,12 +1053,14 @@ SOFTWARE.
     JUSTO._pointers.set('inf', Infinity);
     JUSTO._pointers.set('-inf', -Infinity);
     JUSTO.parse = function(justoString) {
+        if (JUSTC.Disabled) return;
+
         if (typeof justoString !== 'string') {
             throw new JUSTC.Error('JUSTO.parse requires a string');
         }
 
-        const bytes = new TextEncoder().encode(justoString);
-        const decoder = new TextDecoder('utf-8', { fatal: true });
+        const bytes = new TXTENCDR().encode(justoString);
+        const decoder = new TXTDECDR('utf-8', { fatal: true });
 
         function createCursor(start = 0, end = bytes.length) {
             return { pos: start, end };
@@ -1114,7 +1134,7 @@ SOFTWARE.
 
                 length = length * 10 + digit;
 
-                if (!Number.isSafeInteger(length)) {
+                if (!NUMBER.isSafeInteger(length)) {
                     fail(cursor, 'length exceeds the safe integer range');
                 }
             }
@@ -1163,7 +1183,7 @@ SOFTWARE.
 
         function parseNumber(cursor) {
             const length = readLength(cursor);
-            const kind = String.fromCharCode(advance(cursor));
+            const kind = STRING.fromCharCode(advance(cursor));
 
             const validKinds = 'ysilYSuLcCvVhbf d qopm'.replace(/\s/g, '');
 
@@ -1193,9 +1213,9 @@ SOFTWARE.
                 fail(cursor, 'invalid numeric representation');
             }
 
-            const number = Number(text);
+            const number = NUMBER(text);
 
-            if (Number.isNaN(number)) {
+            if (NUMBER.isNaN(number)) {
                 fail(cursor, 'invalid numeric value');
             }
 
@@ -1258,7 +1278,7 @@ SOFTWARE.
             skipWhitespace(body);
 
             while (body.pos < body.end) {
-                if (String.fromCharCode(peek(body)) !== 's') {
+                if (STRING.fromCharCode(peek(body)) !== 's') {
                     fail(body, 'object keys must be length-prefixed strings');
                 }
 
@@ -1270,7 +1290,7 @@ SOFTWARE.
 
                 const value = parseValue(body);
 
-                Object.defineProperty(result, key, {
+                OBJECT.defineProperty(result, key, {
                     value,
                     enumerable: true,
                     configurable: true,
@@ -1302,7 +1322,7 @@ SOFTWARE.
                 fail(cursor, 'unexpected end of input');
             }
 
-            const tag = String.fromCharCode(advance(cursor));
+            const tag = STRING.fromCharCode(advance(cursor));
 
             switch (tag) {
                 case 's':
@@ -1348,7 +1368,9 @@ SOFTWARE.
     };
 
     JUSTO.stringify = function(value) {
-        const encoder = new TextEncoder();
+        if (JUSTC.Disabled) return;
+
+        const encoder = new TXTENCDR();
 
         function encodeLengthPrefixed(tag, delimiter, payload) {
             const length = encoder.encode(payload).length;
@@ -1428,6 +1450,8 @@ SOFTWARE.
     };
 
     JUSTO.registerPointer = function(name, value) {
+        if (JUSTC.Disabled) return;
+
         if (typeof name !== 'string') {
             throw new JUSTC.Error('Pointer name must be a string');
         }
@@ -1436,6 +1460,8 @@ SOFTWARE.
     };
 
     JUSTO.unregisterPointer = function(name) {
+        if (JUSTC.Disabled) return;
+
         if (typeof name !== 'string') {
             throw new JUSTC.Error('Pointer name must be a string');
         }
@@ -1444,6 +1470,8 @@ SOFTWARE.
     };
 
     JUSTO.getPointer = function(name) {
+        if (JUSTC.Disabled) return;
+
         if (typeof name !== 'string') {
             throw new JUSTC.Error('Pointer name must be a string');
         }
@@ -1455,6 +1483,8 @@ SOFTWARE.
     JUSTC.JavaScriptImports.Functions = new MAP();
     JUSTC.JavaScriptImports.CallbackPtr = null;
     JUSTC.JavaScriptImports.CallFunction = (namePtr, argsJUSTOPtr, resultJUSTOPtrPtr) => {
+        if (JUSTC.Disabled) return;
+
         const name = JUSTC.WASM.UTF8ToString(namePtr);
         const argsJUSTO = JUSTC.WASM.UTF8ToString(argsJUSTOPtr);
 
@@ -1490,6 +1520,8 @@ SOFTWARE.
     JUSTC.JavaScriptListeners.VariableUpdate.Callbacks = new MAP;
     JUSTC.JavaScriptListeners.VariableUpdate.CallbackPtr = null;
     JUSTC.JavaScriptListeners.VariableUpdate.Callback = (namePtr, valueJUSTOPtr) => {
+        if (JUSTC.Disabled) return;
+
         const name = JUSTC.WASM.UTF8ToString(namePtr);
         const valueJUSTO = JUSTC.WASM.UTF8ToString(valueJUSTOPtr);
         const value = JUSTO.parse(valueJUSTO);
@@ -1504,6 +1536,7 @@ SOFTWARE.
     };
     JUSTC.JavaScriptListeners.VariableUpdate.ID = 0;
     JUSTC.JavaScriptListeners.VariableUpdate.Add = (callback) => {
+        if (JUSTC.Disabled) return;
         JUSTC.CheckWASM();
         if (typeof callback !== 'function') throw new JUSTC.Error('Callback must be a function');
 
@@ -1518,6 +1551,7 @@ SOFTWARE.
         return id;
     };
     JUSTC.JavaScriptListeners.VariableUpdate.Remove = (id) => {
+        if (JUSTC.Disabled) return;
         JUSTC.CheckWASM();
         if (!id) return;
 
@@ -1530,6 +1564,7 @@ SOFTWARE.
         }
     };
     JUSTC.JavaScriptListeners.VariableUpdate.Clear = () => {
+        if (JUSTC.Disabled) return;
         JUSTC.CheckWASM();
 
         JUSTC.JavaScriptListeners.VariableUpdate.Callbacks.clear();
@@ -1575,6 +1610,7 @@ SOFTWARE.
         return tasks
     };
     JUSTC.AsyncOutput = async function(bool, args) {
+        if (JUSTC.Disabled) return;
         if (!JUSTC.Initialized) await JUSTC.InitWASM();
 
         let outputMode = JUSTC.DefaultOutputMode;
@@ -1592,6 +1628,7 @@ SOFTWARE.
     };
     JUSTC.Output = {
         parse: JUSTC.Deprecated.parse ? undefined : (isBrowser || !JUSTC.Experiments ? function(code, outputMode = JUSTC.DefaultOutputMode) {
+            if (JUSTC.Disabled) return;
             JUSTC.Check(code);
             if (!JUSTC.OutputModes.includes(outputMode)) throw new JUSTC.Error(JUSTC.Errors.outputMode);
 
@@ -1606,6 +1643,7 @@ SOFTWARE.
             return await JUSTC.AsyncOutput(false, code)
         }),
         execute: JUSTC.Deprecated.execute ? undefined : ((isBrowser || !JUSTC.Experiments) && !JUSTC.Asyncify ? function(code, outputMode = JUSTC.DefaultOutputMode) {
+            if (JUSTC.Disabled) return;
             JUSTC.Check(code);
             if (!JUSTC.OutputModes.includes(outputMode)) throw new JUSTC.Error(JUSTC.Errors.outputMode);
 
@@ -1621,12 +1659,14 @@ SOFTWARE.
             return await JUSTC.AsyncOutput(true, code)
         }),
         initialize: JUSTC.Deprecated.initialize ? undefined : (isBrowser ? async function(excludeLuau = false) {
+            if (JUSTC.Disabled) return;
             if (typeof excludeLuau != 'boolean') throw new JUSTC.Error(JUSTC.Errors.boolInput0);
             await JUSTC.InitWASM(excludeLuau);
         } : async function() {
             await JUSTC.InitWASM();
         }),
         stringify: JUSTC.Deprecated.stringify ? undefined : function(JavaScriptObjectNotation) {
+            if (JUSTC.Disabled) return;
             if (typeof JavaScriptObjectNotation != 'object') throw new JUSTC.Error(JUSTC.Errors.objectInput);
             return JUSTC.fromJSON(JavaScriptObjectNotation);
         },
@@ -1639,6 +1679,7 @@ SOFTWARE.
 
         globals: {
             register: function(name, value, isConst = true) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
 
@@ -1654,6 +1695,7 @@ SOFTWARE.
                 return result === 1;
             },
             get: function(name) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
 
@@ -1664,6 +1706,7 @@ SOFTWARE.
                 return JUSTO.parse(justoValue);
             },
             has: function(name) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
 
@@ -1671,6 +1714,7 @@ SOFTWARE.
                 return result === 1;
             },
             unregister: function(name) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
 
@@ -1678,12 +1722,14 @@ SOFTWARE.
                 return result === 1;
             },
             clear: function() {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 JUSTC.WASM.ccall('clearGlobals', null, [], []);
             },
         },
         userFunctions: {
             register: function(name, func, isConst = true) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
                 if (typeof func !== 'function') throw new JUSTC.Error('Function must be a function');
@@ -1702,6 +1748,7 @@ SOFTWARE.
                 return result === 1;
             },
             unregister: function(name) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
                 JUSTC.JavaScriptImports.Functions.delete(name);
@@ -1709,11 +1756,13 @@ SOFTWARE.
                 return result === 1;
             },
             clear: function() {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 JUSTC.JavaScriptImports.Functions.clear();
                 JUSTC.WASM.ccall('clearUserFunctions', null, [], []);
             },
             has: function(name) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof name !== 'string') throw new JUSTC.Error('Name must be a string');
                 return JUSTC.JavaScriptImports.Functions.has(name);
@@ -1734,6 +1783,7 @@ SOFTWARE.
         },
         classes: {
             unregister: function(id) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof id !== 'number' && typeof id !== 'bigint' && typeof id !== 'string') throw new JUSTC.Error('ClassID must be a BigInt, a number, or a string');
                 if (typeof id == 'string' && !/^\d{1,20}$/.test(id) && !/^0x[0-9a-fA-F]{1,16}$/.test(id)) throw new JUSTC.Error('Invalid ClassID');
@@ -1746,12 +1796,14 @@ SOFTWARE.
                 ) === 1;
             },
             clear: function() {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 JUSTC.WASM.ccall('clearClasses', null, [], []);
             }
         },
         pointers: {
             free: function(id) {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 if (typeof id !== 'number' && typeof id !== 'bigint' && typeof id !== 'string') throw new JUSTC.Error('Pointer must be a BigInt, a number, or a string');
                 if (typeof id == 'string' && !/^\d{1,20}$/.test(id) && !/^0x[0-9a-fA-F]{1,16}$/.test(id)) throw new JUSTC.Error('Invalid Pointer');
@@ -1764,28 +1816,35 @@ SOFTWARE.
                 ) === 1;
             },
             clear: function() {
+                if (JUSTC.Disabled) return;
                 JUSTC.CheckWASM();
                 JUSTC.WASM.ccall('clearJUSTCPointers', null, [], []);
             }
         },
         cleanup: function() {
+            if (JUSTC.Disabled) return;
             JUSTC.CheckWASM();
             JUSTC.WASM.ccall('cleanup', null, [], []);
         }
     };
     JUSTC.Output.compile = JUSTC.JUSTB_JS_API ? (isBrowser || !JUSTC.Experiments ? function(code) {
+        if (JUSTC.Disabled) return;
         return (new TXTENCDR()).encode(STRING(JUSTC.Output.execute(code, 'justb')));
     } : async function (code) {
+        if (JUSTC.Disabled) return;
         return (new TXTENCDR()).encode(STRING(await JUSTC.AsyncOutput(true, [code, 'justb'])));
     }) : undefined;
     JUSTC.Output.compileAsync = JUSTC.JUSTB_JS_API && isBrowser && JUSTC.Experiments ? async function (code) {
+        if (JUSTC.Disabled) return;
         return (new TXTENCDR()).encode(STRING(await JUSTC.AsyncOutput(true, [code, 'justb'])));
     } : undefined;
     JUSTC.Public = {
         get [Symbol.toStringTag]() {
+            if (JUSTC.Disabled) return;
             return 'JUSTC'
         },
         get ["version"]() {
+            if (JUSTC.Disabled) return;
             JUSTC.CheckWASM();
             const resultptr = JUSTC.WASM.ccall("version", "number");
             const result = JUSTC.WASM.UTF8ToString(resultptr);
@@ -1819,6 +1878,7 @@ SOFTWARE.
     };
     JUSTC.HiddenOutput = {
         requestPermissions: function(what) {
+            if (JUSTC.Disabled) return;
             if (ARRAY.isArray(what)) {
                 const output = [];
                 for (const item of what) {
@@ -1849,7 +1909,12 @@ SOFTWARE.
                         return JUSTO.stringify(JavaScriptObjectNotation);
                     },
                     get ['version']() {
+                        if (JUSTC.Disabled) return;
                         return JUSTC.Public.version;
+                    },
+                    get [Symbol.toStringTag]() {
+                        if (JUSTC.Disabled) return;
+                        return 'JUSTO';
                     },
                 };
                 OBJECT.defineProperty(JUSTOPublic, 'pointers', {
@@ -1877,10 +1942,11 @@ SOFTWARE.
         });
     };
     JUSTB.Output = function(where) {
-        if (JUSTC.JUSTB_JS_API) OBJECT.defineProperty(where, 'JUSTB', {
+        OBJECT.defineProperty(where, 'JUSTB', {
             get: function() {
                 return OBJECT.freeze({
-                    load: function loadJUSTB(binary, outputMode = JUSTC.DefaultOutputMode) {
+                    load: JUSTC.JUSTB_JS_API ? function loadJUSTB(binary, outputMode = JUSTC.DefaultOutputMode) {
+                        if (JUSTC.Disabled) return;
                         JUSTC.CheckWASM();
                         if (!JUSTC.OutputModes.includes(outputMode)) throw new JUSTC.Error(JUSTC.Errors.outputMode);
 
@@ -1919,9 +1985,17 @@ SOFTWARE.
                             JUSTC.WASM._free(ptr);
                         }
                         return result;
+                    } : function loadJUSTB() {
+                        if (JUSTC.Disabled) return;
+                        throw new JUSTC.Error('JUSTB.load: JUSTB is not available in JUSTC WebAssembly builds. Learn more: ' + JUSTC.Website);
                     },
                     get ['version']() {
+                        if (JUSTC.Disabled) return;
                         return JUSTC.Public.version;
+                    },
+                    get [Symbol.toStringTag]() {
+                        if (JUSTC.Disabled) return;
+                        return 'JUSTB';
                     },
                 });
             },
@@ -1978,6 +2052,7 @@ SOFTWARE.
                 return OBJECT.freeze(JUSTC.Public);
             },
             set: function(command) {
+                if (JUSTC.Disabled) return;
                 if (typeof command === 'string' && command.length > 0) {
                     const vars = {
                         "version": "Public.version",
@@ -2083,7 +2158,7 @@ SOFTWARE.
                                 }
                                 break;
                             case 'help':
-                                CONSOLE.info('https://justc.is-a.dev');
+                                CONSOLE.info(JUSTC.Website);
                                 break;
                             case 'run':
                                 if (args.length < 3 ||![
@@ -2108,6 +2183,7 @@ SOFTWARE.
         });
         OBJECT.defineProperty(globalThis_.window, '$JUSTC', {
             get: function() {
+                if (JUSTC.Disabled) return;
                 return JUSTC.Output.execute;
             },
             set: function() {

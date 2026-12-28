@@ -30,7 +30,7 @@ const std::vector<std::string> builtins = {
     "charType", "JUSTC", "JUSTO", "Luau",
     "JavaScript", "math", "script", "JSON",
     "HTTP", "system", "task", "memory", 
-    "isCompileTime"
+    "isCompileTime", "UUIDv4"
 };
 const std::vector<std::string> builtinfunctions = {
     "TIME", "backslash", "version", "valueof", 
