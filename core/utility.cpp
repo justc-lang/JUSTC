@@ -194,6 +194,7 @@ DataType Utility::typeDeclaration2dataType(const std::string& typeDeclaration, c
         { "array",       DataType::JSON_ARRAY   },
         { "nan",         DataType::NOT_A_NUMBER },
         { "infinity",    DataType::INFINITE     },     { "inf",  DataType::INFINITE     },
+        { "ninfinity",   DataType::NINFINITE    },     { "ninf", DataType::NINFINITE    },
         { "data",        DataType::BINARY_DATA  },
         { "element",     DataType::JSX_ELEMENT  },
         { "map",         DataType::MAP          },
@@ -235,7 +236,7 @@ Value Utility::ParseResult2Value(const ParseResult parseresult) {
     Value result;
     result.type = DataType::JUSTC_OBJECT;
     result.object_value = parseresult.returnValues;
-    result.name = "(Object)";
+    result.name = "Object";
     return result;
 }
 
