@@ -872,7 +872,7 @@ SOFTWARE.
                         'has_luau',
                         'number',
                         ['string', 'string', 'string', 'boolean', 'boolean', 'boolean'],
-                        [SCRIPT, hn, ptc, isBrowser, isDev, isNode]
+                        [STRING(SCRIPT.src), STRING(hn), STRING(ptc), isBrowser, isDev, isNode]
                     ) === 1;
                 } catch (error) {
                     JUSTC.Initialized = false;
