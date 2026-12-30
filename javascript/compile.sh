@@ -387,7 +387,7 @@ web() {
     echo "::group::core"
 
     set +e
-    emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
+    eval emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
         -o $WEB_OUTPUT \
         $COMMON_FLAGS \
         $WEB_FLAGS \
@@ -408,7 +408,7 @@ web_exclude_luau() {
     echo "::group::core_noluau"
 
     set +e
-    emcc $SOURCE_FILES \
+    eval emcc $SOURCE_FILES \
         -o $WEB_OUTPUT_EXCLUDE_LUAU \
         $COMMON_FLAGS \
         $WEB_FLAGS \
@@ -430,7 +430,7 @@ web_exclude_cereal() {
     echo "::group::core_nojustb"
 
     set +e
-    emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
+    eval emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
         -o $WEB_OUTPUT_EXCLUDE_JUSTB \
         $COMMON_FLAGS \
         $WEB_FLAGS \
@@ -452,7 +452,7 @@ web_exclude_luau_cereal() {
     echo "::group::core_min"
 
     set +e
-    emcc $SOURCE_FILES \
+    eval emcc $SOURCE_FILES \
         -o $WEB_OUTPUT_EXCLUDE_JUSTB_LUAU \
         $COMMON_FLAGS \
         $WEB_FLAGS \
@@ -477,7 +477,7 @@ nodejs() {
 
     mkdir -p $JSOUT_DIR
     set +e
-    emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
+    eval emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
         -o $NODE_OUTPUT \
         $COMMON_FLAGS \
         $NODE_FLAGS
@@ -498,7 +498,7 @@ nodejs_exclude_luau() {
 
     mkdir -p $JSOUT_DIR
     set +e
-    emcc $SOURCE_FILES \
+    eval emcc $SOURCE_FILES \
         -o $NODE_OUTPUT_EXCLUDE_LUAU \
         $COMMON_FLAGS \
         $NODE_FLAGS \
@@ -520,7 +520,7 @@ nodejs_exclude_cereal() {
 
     mkdir -p $JSOUT_DIR
     set +e
-    emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
+    eval emcc $SOURCE_FILES core/lang/luau.cpp $LUAU_FILES \
         -o $NODE_OUTPUT_EXCLUDE_JUSTB \
         $COMMON_FLAGS \
         $NODE_FLAGS \
@@ -542,7 +542,7 @@ nodejs_exclude_luau_cereal() {
 
     mkdir -p $JSOUT_DIR
     set +e
-    emcc $SOURCE_FILES \
+    eval emcc $SOURCE_FILES \
         -o $NODE_OUTPUT_EXCLUDE_JUSTB_LUAU \
         $COMMON_FLAGS \
         $NODE_FLAGS \
