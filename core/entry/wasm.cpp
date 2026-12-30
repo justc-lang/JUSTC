@@ -25,6 +25,8 @@ SOFTWARE.
 */
 
 #ifdef __EMSCRIPTEN__
+#define STR_HELPER(...) #__VA_ARGS__
+#define STR(...) STR_HELPER(__VA_ARGS__)
 #ifdef SECTION_JUSTC
 __asm__(
     ".section .custom_section.justc,\"\",@\n"
@@ -74,7 +76,7 @@ __asm__(
 #ifdef SECTION_SMURL
 __asm__(
     ".section .custom_section.sourceMappingURL,\"\",@\n"
-    ".byte " SECTION_SMURL "\n"
+    ".byte " STR(SECTION_SMURL) "\n"
 );
 #endif
 #endif
