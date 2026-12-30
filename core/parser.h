@@ -1408,7 +1408,7 @@ private:
     Value functionTYPEID(const std::vector<Value>& args);
     Value functionTYPEOF(const std::vector<Value>& args);
     Value functionECHO(const std::vector<Value>& args);
-    Value functionJSON(const std::vector<Value>& args);
+    Value functionJSON(const std::vector<Value>& args, size_t startPos);
     Value functionHTTP(size_t startPos, const std::string& method, const std::vector<Value>& args);
     Value functionJUSTC(const std::vector<Value>& args, size_t startPos);
     Value functionJUSTC2(const std::string& code, bool doExecute, size_t startPos);

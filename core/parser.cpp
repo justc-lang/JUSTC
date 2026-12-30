@@ -180,6 +180,8 @@ UUIDv4::UUIDGenerator<std::mt19937_64> uuidGenerator;
 #define WINDOWID_PREFIX "__justc_window_"
 #endif
 
+#include "lang/json.hpp"
+
 constexpr uint32_t hash_fnv1a(std::string_view str) {
     uint32_t hash = 0x811c9dc5;
     for (char c : str) {
@@ -4230,7 +4232,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             return numberToValue(args[0].toNumber());
         }
         case "JSON"_h: 
-        case "JSON.parse"_h: return functionJSON(args);
+        case "JSON.parse"_h: return functionJSON(args, startPos);
 
         case "HTTP.GET"_h: {
             if (runAsync) {
@@ -4830,7 +4832,11 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
 
             case "JUSTC.parse"_h: return functionJUSTC2(args[0].toString(), false, startPos);
             case "JUSTC.execute"_h: return functionJUSTC2(args[0].toString(), true, startPos);
-            case "JSON.parse"_h: return functionJSON(args);
+            case "JSON.parse"_h: return functionJSON(args, startPos);
+            case "JSON.stringify"_h: {
+                if (args.size() < 2) return stringToValue(JsonSerializer::valueToJson(args[0]));
+                else return stringToValue(JsonSerializer::valueToJson(Value::createJsonArray(args)));
+            }
 
             case "JavaScript"_h:
             case "JavaScript.execute"_h: {
@@ -7555,7 +7561,10 @@ Value Parser::functionECHO(const std::vector<Value>& args) {
     return Value();
 }
 
-Value Parser::functionJSON(const std::vector<Value>& args) { return Value(); }
+Value Parser::functionJSON(const std::vector<Value>& args, size_t startPos) {
+    if (args.empty()) throw std::runtime_error("Expected one argument at JSON.parse call at " + Utility::position(startPos, input));
+    return JUSTC_JSON::parse(args[0].toString());
+}
 
 Value Parser::functionHTTP(size_t startPos, const std::string& method, const std::vector<Value>& args) {
     if (args.empty()) {

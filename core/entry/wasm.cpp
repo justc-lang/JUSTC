@@ -710,6 +710,7 @@ int has_luau(const char* src, const char* loc, const char* ptc, const bool b, co
         #ifdef __JUSTC_WEB__
             if (b) {
                 if (std::string_view(ptc) != "https") env_error("Unsafe protocol.");
+                console_error(src);
                 console_error(loc);
                 if (d && std::string_view(loc) != "just.js.org") env_error("Compromised environment.");
             } else env_error("Expected browser environment" + std::string(n ? ", got Node.js environment." : "."));
