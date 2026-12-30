@@ -567,6 +567,16 @@ jobs:
         run: rm javascript_output/$OUTPUT_DIR/test.js && rm -rf javascript/JUSTC
         env:
           OUTPUT_DIR: ${{ needs.compile-wasm.outputs.dirpath }}
+      - name: Release marker (false)
+        if: github.event_name != 'release'
+        run: echo "n" > javascript_output/$OUTPUT_DIR/release
+        env:
+          OUTPUT_DIR: ${{ needs.compile-wasm.outputs.dirpath }}
+      - name: Release marker (true)
+        if: github.event_name == 'release'
+        run: echo "y" > javascript_output/$OUTPUT_DIR/release
+        env:
+          OUTPUT_DIR: ${{ needs.compile-wasm.outputs.dirpath }}
       - name: Commit to Website
         uses: cpina/github-action-push-to-another-repository@main
         env:
