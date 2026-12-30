@@ -31,7 +31,9 @@ GITHUB_EVENT="${2:-release}"
 
 JUSTC_VERSION=$(justc --raw-version 2>/dev/null || echo "undefined")
 JUSTC_NAME="The JUSTC Programming Language"
-JUSTC_WEBSITE="https://justc.is-a.dev"
+JUSTC_DOMAIN="justc.is-a.dev"
+JUSTC_WEBSITE="https://$JUSTC_DOMAIN"
+JUSTC_API="https://api.$JUSTC_DOMAIN"
 JUSTC_LICENSE_LINK="$JUSTC_WEBSITE/license.txt"
 JUSTC_LICENSE="MIT License. $JUSTC_LICENSE_LINK"
 
@@ -680,7 +682,7 @@ for file in $SOURCE_FILES; do
     fi
 done
 head -c-2 $srcfile > $srcfile.tmp && mv $srcfile.tmp $srcfile
-echo "]" >> $srcfile
+echo ",\"$JUSTC_WEBSITE/license.txt\"]" >> $srcfile
 cp javascript/core.txt $JSOUT_DIR/JUSTC/javascript/core.js
 cp javascript/index.d.txt $JSOUT_DIR/JUSTC/javascript/core.d.ts
 cp javascript/cli.js.txt $JSOUT_DIR/JUSTC/javascript/cli.js
