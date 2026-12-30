@@ -181,6 +181,7 @@ UUIDv4::UUIDGenerator<std::mt19937_64> uuidGenerator;
 #endif
 
 #include "lang/json.hpp"
+#include "serializer/json.hpp"
 
 /* 
  * 32-bit FNV-1a hash conforming to IETF RFC 9923
