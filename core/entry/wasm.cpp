@@ -68,9 +68,11 @@ __asm__(
     ".section .custom_section.justc.version,\"\",@\n"
     ".ascii " SECTION_VERSION "\n"
 );
+#endif
+#ifdef SECTION_VERSION_SHORT
 __asm__(
     ".section .custom_section.version,\"\",@\n"
-    ".ascii " SECTION_VERSION "\n"
+    ".ascii " SECTION_VERSION_SHORT "\n"
 );
 #endif
 #ifdef SECTION_SMURL

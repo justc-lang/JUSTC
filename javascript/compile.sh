@@ -347,11 +347,12 @@ $OPENSSL_FLAGS \
 -s USE_BOOST_HEADERS=1 \
 -Wl,-u,scalbnl \
 -msimd128 -mavx2 \
--DSECTION_JUSTC='\"$JUSTC_NAME\"' \
--DSECTION_WEBSITE='\"$JUSTC_WEBSITE\"' \
--DSECTION_LICENSE='\"$JUSTC_LICENSE\"' \
--DSECTION_COPYRIGHT='\"Copyright (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER\"' \
--DSECTION_VERSION='\"$OUTPUT_VERSION\"' \
+-DSECTION_JUSTC='\"\\\"$JUSTC_NAME\\\"\"' \
+-DSECTION_WEBSITE='\"\\\"$JUSTC_WEBSITE\\\"\"' \
+-DSECTION_LICENSE='\"\\\"$JUSTC_LICENSE\\\"\"' \
+-DSECTION_COPYRIGHT='\"\\\"Copyright (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER\\\"\"' \
+-DSECTION_VERSION='\"\\\"$OUTPUT_VERSION\\\"\"' \
+-DSECTION_VERSION_SHORT='\"\\\"$JUSTC_VERSION\\\"\"' \
 -DSECTION_SMURL='$(encode_wasm_str $SOURCE_MAPPING_URL)' \
 -Wl,--keep-section=justc \
 -Wl,--keep-section=justc.website \
@@ -365,7 +366,9 @@ $OPENSSL_FLAGS \
 -Wl,--keep-section=sourceMappingURL \
 -sEMIT_PRODUCERS_SECTION=0"
 
+echo "::group::common_flags"
 echo $COMMON_FLAGS
+echo "::endgroup::"
 
 WEB_FLAGS="-s ENVIRONMENT=web,worker \
 -s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau','emscripten_sleep']"
