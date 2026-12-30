@@ -564,7 +564,7 @@ jobs:
           name: justc-javascript-wasm
           path: javascript_output/${{ needs.determine-dirpath.outputs.dirpath }}/
       - name: Cleanup
-        run: rm javascript_output/$OUTPUT_DIR/test.js && rm -rf javascript/JUSTC
+        run: rm -f javascript_output/$OUTPUT_DIR/test.js && rm -rf javascript/JUSTC
         env:
           OUTPUT_DIR: ${{ needs.compile-wasm.outputs.dirpath }}
       - name: Release marker (false)
@@ -575,6 +575,20 @@ jobs:
       - name: Release marker (true)
         if: github.event_name == 'release'
         run: echo "y" > javascript_output/$OUTPUT_DIR/release
+        env:
+          OUTPUT_DIR: ${{ needs.compile-wasm.outputs.dirpath }}
+      - name: Commit to JUSTC.js
+        uses: cpina/github-action-push-to-another-repository@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
+        with:
+          source-directory: "javascript_output/${{ needs.compile-wasm.outputs.dirpath }}"
+          destination-github-username: js-just
+          destination-repository-name: JUSTC.js
+          user-email: "support@juststudio.is-a.dev"
+          target-branch: main
+      - name: Delete workflow file
+        run: rm -f javascript_output/$OUTPUT_DIR/.github/workflows/publish.yml
         env:
           OUTPUT_DIR: ${{ needs.compile-wasm.outputs.dirpath }}
       - name: Commit to Website
@@ -588,16 +602,6 @@ jobs:
           user-email: "support@juststudio.is-a.dev"
           target-branch: main
           target-directory: "justc/${{ needs.compile-wasm.outputs.dirpath }}"
-      - name: Commit to JUSTC.js
-        uses: cpina/github-action-push-to-another-repository@main
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
-        with:
-          source-directory: "javascript_output/${{ needs.compile-wasm.outputs.dirpath }}"
-          destination-github-username: js-just
-          destination-repository-name: JUSTC.js
-          user-email: "support@juststudio.is-a.dev"
-          target-branch: main
       - name: Commit to JUSTC Website
         uses: cpina/github-action-push-to-another-repository@main
         env:

@@ -696,7 +696,7 @@ echo "//# sourceMappingURL=$SOURCE_MAPPING_URL" > footer.txt
 mv javascript/test.html $JSOUT_DIR/test.html
 mv javascript/test.css $JSOUT_DIR/docs.css
 mv javascript/test.justc $JSOUT_DIR/test.justc
-rm $JSOUT_DIR/compress.js
+rm -f $JSOUT_DIR/compress.js
 
 cp $JSOUT_DIR/justc.js $JSOUT_DIR/index.js
 mv javascript/index.d.ts $JSOUT_DIR/index.d.ts
@@ -709,6 +709,9 @@ cp README.md $JSOUT_DIR/JUSTC/javascript/README.md
 cp README.md $JSOUT_DIR/README.md
 
 printf "#!/usr/bin/env node\n\n%s" "$(cat $JSOUT_DIR/cli.js)" > temp.js && mv temp.js "$JSOUT_DIR/cli.js"
+
+mkdir -p $JSOUT_DIR/.github/workflows
+mv javascript/workflow.yml $JSOUT_DIR/.github/workflows/publish.yml
 
 for FILE in $JSOUT_DIR/*; do
     echo "::debug::$FILE"
