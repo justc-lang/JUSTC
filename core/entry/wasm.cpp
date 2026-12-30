@@ -24,6 +24,61 @@ SOFTWARE.
 
 */
 
+#ifdef __EMSCRIPTEN__
+#ifdef SECTION_JUSTC
+__asm__(
+    ".section .custom_section.justc,\"\",@\n"
+    ".ascii " SECTION_JUSTC "\n"
+);
+#endif
+#ifdef SECTION_WEBSITE
+__asm__(
+    ".section .custom_section.justc.website,\"\",@\n"
+    ".ascii " SECTION_WEBSITE "\n"
+);
+__asm__(
+    ".section .custom_section.website,\"\",@\n"
+    ".ascii " SECTION_WEBSITE "\n"
+);
+#endif
+#ifdef SECTION_LICENSE
+__asm__(
+    ".section .custom_section.justc.license,\"\",@\n"
+    ".ascii " SECTION_LICENSE "\n"
+);
+__asm__(
+    ".section .custom_section.license,\"\",@\n"
+    ".ascii " SECTION_LICENSE "\n"
+);
+#endif
+#ifdef SECTION_COPYRIGHT
+__asm__(
+    ".section .custom_section.justc.copyright,\"\",@\n"
+    ".ascii " SECTION_COPYRIGHT "\n"
+);
+__asm__(
+    ".section .custom_section.copyright,\"\",@\n"
+    ".ascii " SECTION_COPYRIGHT "\n"
+);
+#endif
+#ifdef SECTION_VERSION
+__asm__(
+    ".section .custom_section.justc.version,\"\",@\n"
+    ".ascii " SECTION_VERSION "\n"
+);
+__asm__(
+    ".section .custom_section.version,\"\",@\n"
+    ".ascii " SECTION_VERSION "\n"
+);
+#endif
+#ifdef SECTION_SMURL
+__asm__(
+    ".section .custom_section.sourceMappingURL,\"\",@\n"
+    ".byte " SECTION_SMURL "\n"
+);
+#endif
+#endif
+
 #include <cstring>
 #include <cstdlib>
 #include <string>

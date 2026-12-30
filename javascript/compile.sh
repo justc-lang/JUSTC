@@ -32,7 +32,7 @@ GITHUB_EVENT="${2:-release}"
 JUSTC_VERSION=$(justc --raw-version 2>/dev/null || echo "undefined")
 JUSTC_NAME="The JUSTC Programming Language"
 JUSTC_WEBSITE="https://justc.is-a.dev"
-JUSTC_LICENSE_LINK="https://justc.is-a.dev/license.txt"
+JUSTC_LICENSE_LINK="$JUSTC_WEBSITE/license.txt"
 JUSTC_LICENSE="MIT License. $JUSTC_LICENSE_LINK"
 
 COPYRIGHT_YEARS="2025-2026"
@@ -60,22 +60,27 @@ echo $SAFE_DIR
 echo $GITHUB_EVENT
 echo "dirpath=$SAFE_DIR" >> $GITHUB_OUTPUT
 
+OUTPUT_URL="$JUSTC_WEBSITE/$SAFE_DIR"
+SOURCE_MAPPING_URL="$OUTPUT_URL/justc.js.map"
+
 # wget -q https://github.com/WebAssembly/wabt/releases/download/1.0.34/wabt-1.0.34-ubuntu.tar.gz
 # tar -xzf wabt-1.0.34-ubuntu.tar.gz
 # sudo cp wabt-1.0.34/bin/* /usr/local/bin/
 # rm -rf wabt-1.0.34 wabt-1.0.34-ubuntu.tar.gz
 
+# Cereal v1.3.2
 git clone --depth 1 --branch v1.3.2 https://github.com/USCiLab/cereal.git _deps/cereal-src
 CEREAL_INCLUDE="-I./_deps/cereal-src/include"
 
 ZLIB_FLAGS="-s USE_ZLIB=1"
 BZIP2_FLAGS="-s USE_BZIP2=1"
 
+# OpenSSL v3.5.7
 OPENSSL_VERSION="3.5.7"
 OPENSSL_SOURCE="_deps/openssl-$OPENSSL_VERSION"
 OPENSSL_PREFIX="$PWD/openssl"
 if [ ! -f "$OPENSSL_PREFIX/lib/libcrypto.a" ] || [ ! -f "$OPENSSL_PREFIX/include/openssl/evp.h" ]; then
-    echo "::group::Building minimal OpenSSL for Emscripten..."
+    echo "::group::Building OpenSSL for Emscripten..."
 
     mkdir -p _deps
     if [ ! -f "$OPENSSL_SOURCE/Configure" ]; then
@@ -135,8 +140,9 @@ else
     echo "::notice::OpenSSL found"
 fi
 
+# Zstandard v1.5.6
 if [ ! -f "zstd/lib/libzstd.a" ]; then
-    echo "::group::Building zstd for Emscripten..."
+    echo "::group::Building Zstandard for Emscripten..."
     git clone --depth 1 --branch v1.5.6 https://github.com/facebook/zstd.git
     cd zstd
     emmake make lib CC=emcc AR=emar
@@ -144,8 +150,9 @@ if [ ! -f "zstd/lib/libzstd.a" ]; then
     echo "::endgroup::"
 fi
 
+# LZ4 v1.9.4
 if [ ! -f "lz4/lib/liblz4.a" ]; then
-    echo "::group::Building lz4 for Emscripten..."
+    echo "::group::Building LZ4 for Emscripten..."
     git clone --depth 1 --branch v1.9.4 https://github.com/lz4/lz4.git
     cd lz4
     emmake make lib CC=emcc AR=emar
@@ -153,8 +160,9 @@ if [ ! -f "lz4/lib/liblz4.a" ]; then
     echo "::endgroup::"
 fi
 
+# Snappy v1.1.10
 if [ ! -f "snappy/build/libsnappy.a" ]; then
-    echo "::group::Building snappy for Emscripten..."
+    echo "::group::Building Snappy for Emscripten..."
     git clone --depth 1 --branch 1.1.10 https://github.com/google/snappy.git
     cd snappy
     
@@ -182,8 +190,9 @@ if [ ! -f "snappy/build/libsnappy.a" ]; then
     echo "::endgroup::"
 fi
 
+# LZMA (XZ Utils) v5.4.6
 if [ ! -f "xz/build/liblzma.a" ]; then
-    echo "::group::Building lzma for Emscripten..."
+    echo "::group::Building LZMA (XZ Utils) for Emscripten..."
     
     wget https://github.com/tukaani-project/xz/releases/download/v5.4.6/xz-5.4.6.tar.gz
     tar -xzf xz-5.4.6.tar.gz
@@ -268,7 +277,7 @@ SOURCE_FILES="core/entry/wasm.cpp core/lexer.cpp core/parser.cpp core/parser/jso
 core/fetch.cpp core/serializer/xml.cpp core/serializer/yaml.cpp core/utility.cpp core/import.cpp core/built-in/http/http.cpp \
 core/built-in/math/math.cpp core/built-in/binary/binary.cpp core/built-in/string/string.cpp core/unicode.cpp core/builtins.cpp core/serializer/justo.cpp \
 core/parser/justo.cpp core/cpptypes.cpp core/justb.cpp core/compiler/justb.cpp core/loader/justb.cpp core/built-in/compression/compression.cpp \
-core/numtypes.cpp"
+core/numtypes.cpp core/lang/json.cpp"
 
 LUAU_FILES="luau/Ast/src/Ast.cpp luau/Ast/src/Confusables.cpp luau/Ast/src/Lexer.cpp luau/Ast/src/Location.cpp luau/Ast/src/Parser.cpp \
 luau/Common/src/StringUtils.cpp luau/Ast/src/TimeTrace.cpp luau/Compiler/src/Builtins.cpp luau/Compiler/src/BuiltinFolding.cpp \
@@ -281,6 +290,24 @@ luau/VM/src/ltablib.cpp luau/VM/src/ltm.cpp luau/VM/src/ludata.cpp luau/VM/src/l
 luau/VM/src/lvmutils.cpp luau/Ast/src/Allocator.cpp luau/Ast/src/Cst.cpp luau/Ast/src/PrettyPrinter.cpp luau/Compiler/src/Types.cpp luau/VM/src/lbuffer.cpp \
 luau/VM/src/lbuflib.cpp luau/VM/src/lgcdebug.cpp luau/VM/src/lnumprint.cpp luau/VM/src/lveclib.cpp"
 LUAU_INCLUDE="-I./luau/Ast/include -I./luau/Common/include -I./luau/Compiler/include -I./luau/VM/include"
+
+encode_wasm_str() {
+    python3 -c '
+import sys
+b = sys.argv[1].encode("utf-8")
+n = len(b)
+leb = []
+while True:
+    byte = n & 0x7f
+    n >>= 7
+    if n != 0:
+        leb.append(byte | 0x80)
+    else:
+        leb.append(byte)
+        break
+print(",".join(f"0x{x:02x}" for x in (bytes(leb) + b)))
+' "$1"
+}
 
 COMMON_FLAGS="-s EXPORTED_FUNCTIONS=[\"_malloc\",\"_free\",\"_registerFunction\",\"_unregisterFunction\",\"_clearUserFunctions\",\"_registerGlobal\",\"_getGlobal\",\"_hasGlobal\",\
 \"_unregisterGlobal\",\"_clearGlobals\",\"_registerPointer\",\"_getPointer\",\"_unregisterPointer\",\"_clearPointers\",\"_addVariableUpdateListener\",\"_clearVariableUpdateListeners\",\
@@ -296,7 +323,7 @@ COMMON_FLAGS="-s EXPORTED_FUNCTIONS=[\"_malloc\",\"_free\",\"_registerFunction\"
 -std=c++17 \
 -s DISABLE_EXCEPTION_CATCHING=0 \
 -s EXPORT_NAME='__justc__' \
--s ASSERTIONS=1 \
+-s ASSERTIONS=0 \
 -s ASYNCIFY=1 \
 -s FETCH=1 \
 -O3 \
@@ -317,7 +344,26 @@ $OPENSSL_FLAGS \
 -DPROMISE_MULTITHREAD=0 \
 -s USE_BOOST_HEADERS=1 \
 -Wl,-u,scalbnl \
--msimd128 -mavx2"
+-msimd128 -mavx2 \
+-DSECTION_JUSTC='\"$JUSTC_NAME\"' \
+-DSECTION_WEBSITE='\"$JUSTC_WEBSITE\"' \
+-DSECTION_LICENSE='\"$JUSTC_LICENSE\"' \
+-DSECTION_COPYRIGHT='\"Copyright (c) $COPYRIGHT_YEARS $COPYRIGHT_HOLDER\"' \
+-DSECTION_VERSION='\"$OUTPUT_VERSION\"' \
+-DSECTION_SMURL='$(encode_wasm_str $SOURCE_MAPPING_URL)' \
+-Wl,--keep-section=justc \
+-Wl,--keep-section=justc.website \
+-Wl,--keep-section=justc.license \
+-Wl,--keep-section=justc.copyright \
+-Wl,--keep-section=justc.version \
+-Wl,--keep-section=website \
+-Wl,--keep-section=license \
+-Wl,--keep-section=copyright \
+-Wl,--keep-section=version \
+-Wl,--keep-section=sourceMappingURL \
+-sEMIT_PRODUCERS_SECTION=0"
+
+echo $COMMON_FLAGS
 
 WEB_FLAGS="-s ENVIRONMENT=web,worker \
 -s ASYNCIFY_IMPORTS=['fetch','emscripten_fetch','emscripten_fetch_close','use_luau','emscripten_sleep']"
@@ -623,9 +669,7 @@ core/built-in/http/http.hpp core/utility.emscripten.h core/built-in/math/math.hp
 core/entry/lib.cpp core/entry/lib.hpp LICENSE README.md core/built-in/string/string.hpp core/unicode.hpp core/unicode.emscripten.h core/builtins.h core/global.h \
 core/justo.hpp core/entry/types.hpp core/entry/impl.hpp core/serializer/justo.hpp core/parser/justo.hpp core/cpptypes.h core/justb.hpp core/compiler/justb.hpp \
 core/loader/justb.hpp javascript/core.js javascript/core.d.ts core/just.config.js core/cli.js core/lang/luau.cpp core/built-in/window/window.cpp core/built-in/window/window.hpp \
-core/built-in/compression/compression.hpp core/numtypes.h"
-
-OUTPUT_URL="https://justc.is-a.dev/$SAFE_DIR"
+core/built-in/compression/compression.hpp core/numtypes.h core/lang/json.hpp"
 
 for file in $SOURCE_FILES; do
     if [ -f "$file" ]; then
@@ -642,7 +686,7 @@ cp javascript/index.d.txt $JSOUT_DIR/JUSTC/javascript/core.d.ts
 cp javascript/cli.js.txt $JSOUT_DIR/JUSTC/javascript/cli.js
 cp javascript/help.js $JSOUT_DIR/JUSTC/javascript/help.js
 echo "{\"version\":3,\"file\":\"$OUTPUT_URL/justc.js\",\"sources\":$(cat $srcfile),\"mappings\":\"\"}" > $JSOUT_DIR/justc.js.map
-echo "//# sourceMappingURL=$OUTPUT_URL/justc.js.map" > footer.txt
+echo "//# sourceMappingURL=$SOURCE_MAPPING_URL" > footer.txt
 
 mv javascript/test.html $JSOUT_DIR/test.html
 mv javascript/test.css $JSOUT_DIR/docs.css
