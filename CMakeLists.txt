@@ -293,6 +293,7 @@ set(CORE_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/core/parser/justo.cpp
     
     ${CMAKE_CURRENT_SOURCE_DIR}/core/lang/js.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/lang/json.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/core/lang/luau.cpp
 
     ${CMAKE_CURRENT_SOURCE_DIR}/core/built-in/http/http.cpp
