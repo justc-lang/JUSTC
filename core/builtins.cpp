@@ -34,12 +34,12 @@ const std::vector<std::string> builtins = {
     "time",
 };
 const std::vector<std::string> builtinfunctions = {
-    "TIME", "backslash", "version", "valueof", 
+    "TIME", "backslash", "version", "valueof",
     "String", "Link", "Binary", "Octal", "Set", "Map",
-    "Hexadecimal", "typeid", "typeof", "echo", 
-    "Number", "JSON", "JSON.parse", "file", "size", 
-    "config", "Window", "Element::render", "hash",
-    "system.env", "Promise", "free", "Error",
+    "Hexadecimal", "typeid", "typeof", "echo",
+    "Number", "file", "size", "config", "Window",
+    "Element::render", "hash", "system.env", "Promise",
+    "free", "Error",
 
     "JUSTC", "JUSTC.version", "JUSTC.parse", 
     "JUSTC.execute", "JUSTC.stringify",
@@ -52,6 +52,8 @@ const std::vector<std::string> builtinfunctions = {
 
     "JavaScript",
     "JavaScript.isAllowed", "JavaScript.execute",
+
+    "JSON", "JSON.parse", "JSON.stringify",
 
     "Luau",
     "Luau.isAllowed", "Luau.execute", "Luau.compile",
