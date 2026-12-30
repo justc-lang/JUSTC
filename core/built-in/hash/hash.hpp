@@ -43,28 +43,31 @@ namespace HASH {
     using SHA256Digest = std::array<uint8_t, 32>;
 
     // CRC-32 (IEEE 802.3)
-    inline uint32_t CRC32(const void* data, size_t size) { // CRC-32 (IEEE 802.3)
+    inline uint32_t CRC32(const void* data, size_t size) {
         if (size == 0) return static_cast<uint32_t>(::crc32_z(0L, Z_NULL, 0));
         if (data == nullptr) throw std::invalid_argument("CRC32: null data");
 
         return static_cast<uint32_t>(::crc32_z(0L, static_cast<const Bytef*>(data), size));
     }
 
-    inline uint32_t Adler32(const void* data, size_t size) { // Adler-32
+    // Adler-32
+    inline uint32_t Adler32(const void* data, size_t size) {
         if (size == 0) return static_cast<uint32_t>(::adler32_z(0L, Z_NULL, 0));
         if (data == nullptr) throw std::invalid_argument("Adler32: null data");
 
         return static_cast<uint32_t>(::adler32_z(0L, static_cast<const Bytef*>(data), size));
     }
 
-    inline uint64_t CRC64(const void* data, size_t size) { // CRC-64 (ECMA-182)
+    // CRC-64 (ECMA-182)
+    inline uint64_t CRC64(const void* data, size_t size) {
         if (size == 0) return 0;
         if (data == nullptr) throw std::invalid_argument("CRC64: null data");
 
         return ::lzma_crc64(static_cast<const uint8_t*>(data), size, 0);
     }
-
-    inline SHA256Digest SHA256(const void* data, size_t size) { // SHA-256
+    
+    // SHA-256
+    inline SHA256Digest SHA256(const void* data, size_t size) {
         if (size != 0 && data == nullptr) throw std::invalid_argument("SHA256: null data");
 
         SHA256Digest result{};

@@ -29,7 +29,7 @@ SOFTWARE.
 #ifdef __EMSCRIPTEN__
     #include <emscripten.h>
 
-    #ifndef __JUSTC_WEB__
+    #ifndef __JUSTC_WEB__ // non-browser environment
 
         EM_JS(void, console_log, (const char* timestamp, const char* message), {
             console.log('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
@@ -47,7 +47,7 @@ SOFTWARE.
             console.debug('[JUSTC] (' + UTF8ToString(timestamp) + ') ' + message);
         });
 
-    #else
+    #else // browser environment
     
         EM_JS(void, console_log, (const char* timestamp, const char* message), {
             console.log(

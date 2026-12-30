@@ -29,13 +29,13 @@ SOFTWARE.
 #ifdef __EMSCRIPTEN__
     #include <emscripten.h>
 
-    #ifndef __JUSTC_WEB__
+    #ifndef __JUSTC_WEB__ // non-browser environment
 
         EM_JS(void, error_compile_justb, (const char* err), {
             console.error('[JUSTC] JUSTB compilation error: ' + UTF8ToString(err));
         });
 
-    #else
+    #else // browser environment
 
         EM_JS(void, error_compile_justb, (const char* err), {
             console.error(

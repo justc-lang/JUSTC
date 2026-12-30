@@ -75,6 +75,7 @@ endif()
 
 include(FetchContent)
 
+# Cereal v1.3.2
 if(NOT JUSTC_NOCEREAL)
     set(BUILD_SANDBOX OFF CACHE BOOL "" FORCE)
     set(CEREAL_BUILD_SANDBOX OFF CACHE BOOL "Disable sandbox examples" FORCE)
@@ -100,12 +101,13 @@ find_package(cpr QUIET)
 set(Boost_USE_STATIC_LIBS ON)
 find_package(Boost CONFIG REQUIRED)
 
+# CPR v1.9.8
 if(NOT cpr_FOUND)
     message(STATUS "CPR not found in system, building from source...")
     if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.14)
         FetchContent_Declare(cpr
             GIT_REPOSITORY https://github.com/libcpr/cpr.git
-            GIT_TAG 3591f20e82338d0a21733045f59accd2d476d84f # CPR 1.9.8
+            GIT_TAG 3591f20e82338d0a21733045f59accd2d476d84f # v1.9.8
         )
 
         set(BUILD_CPR_TESTS OFF CACHE BOOL "Disable CPR tests")
@@ -122,15 +124,17 @@ if(NOT cpr_FOUND)
 else()
     message(STATUS "Found system CPR: ${cpr_VERSION}")
 endif()
+
 if(NOT Boost_FOUND)
     message(STATUS "Boost not found!")
 endif()
 
+# QuickJS CMake v2021.3.27
 message(STATUS "Installing QuickJS CMake...")
 if(NOT MSVC)
     FetchContent_Declare(quickjscmake
         GIT_REPOSITORY https://github.com/robloach/quickjs-cmake.git
-        GIT_TAG master
+        GIT_TAG 5fff9c4ecc4fa3aa98d4d070c615156cab184cbc # v2021.3.27
     )
     FetchContent_MakeAvailable(quickjscmake)
 endif()
@@ -139,6 +143,7 @@ if(NOT MSVC)
     # MSVC compatibility for QuickJS - not needed since disabled
 endif()
 
+# Luau v0.699
 message(STATUS "Installing Luau...")
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.14 AND NOT JUSTC_NOLUAU)
     FetchContent_Declare(luau
@@ -247,6 +252,7 @@ else()
     find_package(ICU REQUIRED COMPONENTS uc i18n data)
 endif()
 
+# promise-cpp 556dce7
 message(STATUS "Downloading promise-cpp...")
 FetchContent_Declare(
     promise_cpp

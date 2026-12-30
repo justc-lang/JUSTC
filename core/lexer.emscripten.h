@@ -29,7 +29,7 @@ SOFTWARE.
 #ifdef __EMSCRIPTEN__
     #include <emscripten.h>
 
-    #ifndef __JUSTC_WEB__
+    #ifndef __JUSTC_WEB__ // non-browser environment
 
         EM_JS(void, warn_lexer_lang, (const char* timestamp, const char* position, const char* lang), {
             console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ')', UTF8ToString(lang), 'may be corrupted in the lexer output.', '('+UTF8ToString(position)+')');
@@ -38,7 +38,7 @@ SOFTWARE.
             console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ') Found goto loop at ' + UTF8ToString(position)+'.');
         });
 
-    #else
+    #else // browser environment
 
         EM_JS(void, warn_lexer_lang, (const char* timestamp, const char* position, const char* lang), {
             console.warn(

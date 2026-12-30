@@ -29,7 +29,7 @@ SOFTWARE.
 #ifdef __EMSCRIPTEN__
     #include <emscripten.h>
 
-    #ifndef __JUSTC_WEB__
+    #ifndef __JUSTC_WEB__ // non-browser environment
 
         EM_JS(void, warn_unsupported_js_type, (const char* timestamp, const char* value, const char* position), {
             console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ') Unsupported JavaScript output type ("' + UTF8ToString(value) + '") was converted to a string at', UTF8ToString(position));
@@ -63,7 +63,7 @@ SOFTWARE.
             console.warn('[JUSTC] (' + UTF8ToString(timestamp) + ') C++ int128 overflow at ', UTF8ToString(position));
         });
 
-    #else
+    #else // browser environment
 
         EM_JS(void, warn_unsupported_js_type, (const char* timestamp, const char* value, const char* position), {
             console.warn(
@@ -133,7 +133,7 @@ SOFTWARE.
             );
         });
 
-
+        // Window
 
         EM_JS(void, show_window, (const char* handle, const char* div), {
             const w = document.getElementById(UTF8ToString(handle));
