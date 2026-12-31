@@ -2,7 +2,7 @@
 
 # MIT License
 #
-# Copyright (c) 2025-2026 JustStudio. <https://juststudio.is-a.dev/>
+# Copyright (c) 2025-2027 JustStudio. <https://juststudio.is-a.dev/>
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -37,7 +37,7 @@ JUSTC_API="https://api.$JUSTC_DOMAIN"
 JUSTC_LICENSE_LINK="$JUSTC_WEBSITE/license.txt"
 JUSTC_LICENSE="MIT License. $JUSTC_LICENSE_LINK"
 
-COPYRIGHT_YEARS="2025-2026"
+COPYRIGHT_YEARS="2025-2027"
 COPYRIGHT_HOLDER="JustStudio. <https://juststudio.is-a.dev/>"
 COPYRIGHT_HOLDER_FULL="$COPYRIGHT_HOLDER (The dot in \"JustStudio.\" is part of the name)"
 

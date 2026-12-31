@@ -71,7 +71,7 @@ body::after {
     '* elvis: "?:" - returns right if left is false after conversion to a boolean' "\A        "
     '* null coalescing: "??" - returns right if left is null or not defined' "\A        "
     '* pipeline: "|>" - calls function (left) with one argument (right)' "\A        "
-    "\A" 'Copyright © 2025-2026 JustStudio.';
+    "\A" 'Copyright © 2025-2027 JustStudio.';
     white-space: pre-wrap;
     font-family: monospace;
 }

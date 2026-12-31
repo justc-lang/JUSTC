@@ -68,7 +68,7 @@ JUSTC.execute(`
 JUSTC, JUSTB, and JUSTO are open-source software,
 licensed under the [MIT License](https://justc.is-a.dev/license.txt).
 
-Copyright (c) 2025-2026 JustStudio.
+Copyright (c) 2025-2027 JustStudio.
 (The dot in "JustStudio." is part of the name.)
 
 ### For Web Developers
@@ -95,7 +95,7 @@ please include the following notice in your credits or about screen:
 ```
 This software uses JUSTC, JUSTB and JUSTO,
 licensed under the MIT License.
-Copyright (c) 2025-2026 JustStudio.
+Copyright (c) 2025-2027 JustStudio.
 (The dot in "JustStudio." is part of the name.)
 https://justc.is-a.dev
 https://juststudio.is-a.dev
@@ -219,6 +219,6 @@ https://github.com/facebook/zstd/blob/dev/COPYING
 ## Developed by [JustStudio.](https://juststudio.is-a.dev/)
 <a href="https://juststudio.is-a.dev/"><img src="https://img.juststudio.is-a.dev/banner2.png">
 </a><br>
-<sup> `Copyright (c) 2025-2026 JustStudio. All rights reserved.` </sup>
+<sup> `Copyright (c) 2025-2027 JustStudio. All rights reserved.` </sup>
 
 </div>

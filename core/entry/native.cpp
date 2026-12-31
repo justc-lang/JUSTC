@@ -2,7 +2,7 @@
 
 MIT License
 
-Copyright (c) 2025-2026 JustStudio. <https://juststudio.is-a.dev/>
+Copyright (c) 2025-2027 JustStudio. <https://juststudio.is-a.dev/>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -262,7 +262,7 @@ void printLicense() {
 
 MIT License
 
-Copyright (c) 2025-2026 JustStudio. <https://juststudio.is-a.dev/>
+Copyright (c) 2025-2027 JustStudio. <https://juststudio.is-a.dev/>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -290,7 +290,7 @@ void printVersion() {
     if (doPrint) {
         doPrint = false;
         std::cout << "The JUSTC Programming Language v" << JUSTC_VERSION << info() << std::endl;
-        std::cout << "Copyright (c) 2025-2026 JustStudio." << std::endl;
+        std::cout << "Copyright (c) 2025-2027 JustStudio." << std::endl;
         std::cout << "MIT License." << std::endl;
         std::cout << "https://justc.is-a.dev" << std::endl;
     }
@@ -363,7 +363,7 @@ Made for Just an Ultimate Site Tool ( https://just.js.org/ )
 
 JUSTC, JUSTB and JUSTO,
 licensed under the MIT License.
-Copyright (c) 2025-2026 JustStudio.
+Copyright (c) 2025-2027 JustStudio.
 (The dot in "JustStudio." is part of the name.)
 https://justc.is-a.dev
 https://juststudio.is-a.dev
