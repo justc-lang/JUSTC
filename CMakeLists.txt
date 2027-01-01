@@ -30,6 +30,13 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     add_compile_options(/MT$<$<CONFIG:Debug>:d>)
     add_compile_definitions(NOMINMAX)
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-fconstexpr-ops-limit=10000000)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    add_compile_options(-fconstexpr-steps=10000000)
+elseif(MSVC)
     add_compile_options(/constexpr:steps10000000)
 endif()
 
