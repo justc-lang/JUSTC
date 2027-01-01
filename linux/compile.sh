@@ -56,6 +56,8 @@ sudo apt-get install -y \
 
 sudo apt-get install -y python3 python3-dev python3-setuptools autoconf automake autoconf-archive make binutils || true
 
+curl -fsSL "https://registry.justc.is-a.dev/domains/banned.json" -o domains.json && node scripts/domains.js core/list/domains.hpp domains.json
+
 if [ ! -f /usr/local/icu-static/lib/libicuuc.a ]; then
     echo "Building ICU from source with -fPIC..."
     ICU_VERSION="74.2"

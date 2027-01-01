@@ -405,10 +405,13 @@ struct NumericValue {
     
     template<typename T>
     T get() const {
-        if (!data) return T{0};
-        T result;
-        memcpy(&result, data, sizeof(T));
-        return result;
+        if constexpr (std::is_trivially_copyable_v<T>) {
+            T result;
+            std::memcpy(&result, data, sizeof(T));
+            return result;
+        } else {
+            return *reinterpret_cast<const T*>(data);
+        }
     }
     
     template<typename T>

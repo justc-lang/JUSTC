@@ -36,7 +36,7 @@ else try {
         "inline constexpr std::array<std::string_view, 1> banned_domains = {",
         `inline constexpr std::array<std::string_view, ${parsed.length}> banned_domains = {`
     ).replace(
-        `    "example.com" // this is getting replaced before compilation in javascript/compile.sh`,
+        `    "example.com" // this is getting replaced before compilation in scripts/domains.js`,
         `    "${parsed.join('",\n    "')}"`
     );
 

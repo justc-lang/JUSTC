@@ -37,9 +37,7 @@ SOFTWARE.
 
     #include <emscripten.h>
 
-    EM_JS(uint32_t, justc_url_parse_js,
-        (const char* input, int length), {
-
+    EM_JS(uint32_t, justc_url_parse_js, (const char* input, int length), {
         try {
             const url = new URL(UTF8ToString(input, length));
 
@@ -61,26 +59,16 @@ SOFTWARE.
             try {
                 for (const value of values) {
                     const pointer = stringToNewUTF8(value);
-
-                    if (!pointer)
-                        throw new Error("Allocation failed");
-
+                    if (!pointer) throw new Error("Allocation failed");
                     pointers.push(pointer);
                 }
 
                 const array = _malloc(pointers.length * 4);
-
-                if (!array)
-                    throw new Error("Allocation failed");
-
-                for (let i = 0; i < pointers.length; i++)
-                    HEAPU32[(array >> 2) + i] = pointers[i];
-
+                if (!array) throw new Error("Allocation failed");
+                for (let i = 0; i < pointers.length; i++) HEAPU32[(array >> 2) + i] = pointers[i];
                 return array;
             } catch (error) {
-                for (const pointer of pointers)
-                    _free(pointer);
-
+                for (const pointer of pointers) _free(pointer);
                 throw error;
             }
         } catch (error) {
@@ -120,60 +108,38 @@ public:
 
     bool parse(std::string_view input) {
         clear();
-
-        if (input.find('\0') != std::string_view::npos)
-            return false;
-
-        if (input.size() > static_cast<std::size_t>(INT_MAX))
-            return false;
+        if (input.find('\0') != std::string_view::npos) return false;
+        if (input.size() > static_cast<std::size_t>(INT_MAX)) return false;
 
         const std::string source(input);
 
         #ifdef __EMSCRIPTEN__
-
-            constexpr std::size_t PART_COUNT = 10;
 
             const uint32_t raw = justc_url_parse_js(
                 source.data(),
                 static_cast<int>(source.size())
             );
 
-            if (!raw)
-                return false;
+            if (!raw) return false;
 
             struct JSResult {
                 uint32_t* data;
 
                 ~JSResult() {
-                    if (!data)
-                        return;
+                    if (!data) return;
 
-                    for (std::size_t i = 0; i < PART_COUNT; ++i) {
-                        std::free(
-                            reinterpret_cast<void*>(
-                                static_cast<std::uintptr_t>(data[i])
-                            )
-                        );
+                    for (std::size_t i = 0; i < 10; ++i) {
+                        std::free(reinterpret_cast<void*>(static_cast<std::uintptr_t>(data[i])));
                     }
 
                     std::free(data);
                 }
-
-                static constexpr std::size_t PART_COUNT = 10;
             };
 
-            JSResult result{
-                reinterpret_cast<uint32_t*>(
-                    static_cast<std::uintptr_t>(raw)
-                )
-            };
+            JSResult result{reinterpret_cast<uint32_t*>(static_cast<std::uintptr_t>(raw))};
 
             auto get = [&](std::size_t index) -> std::string {
-                return std::string(
-                    reinterpret_cast<const char*>(
-                        static_cast<std::uintptr_t>(result.data[index])
-                    )
-                );
+                return std::string(reinterpret_cast<const char*>(static_cast<std::uintptr_t>(result.data[index])));
             };
 
             href     = get(0);
@@ -191,8 +157,7 @@ public:
 
             upa::url parsed;
 
-            if (!upa::success(parsed.parse(source)))
-                return false;
+            if (!upa::success(parsed.parse(source))) return false;
 
             href     = parsed.href();
             origin   = parsed.origin();

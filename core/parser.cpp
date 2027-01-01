@@ -6179,20 +6179,27 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 URL url(args[0].toString());
                 if (!url) throw std::runtime_error("Invalid URL");
                 std::unordered_map<std::string, Value> obj;
+                std::string hostname = url.hostname;
+                std::string href = url.href;
 
-                obj["href"] = Value::createString(url.href);
+                obj["href"] = Value::createString(href);
                 obj["origin"] = Value::createString(url.origin);
                 obj["protocol"] = Value::createString(url.protocol);
                 obj["username"] = Value::createString(url.username);
                 obj["password"] = Value::createString(url.password);
-                obj["hostname"] = Value::createString(url.hostname);
+                obj["hostname"] = Value::createString(hostname);
                 obj["port"] = Value::createString(url.port);
                 obj["pathname"] = Value::createString(url.pathname);
                 obj["search"] = Value::createString(url.search);
                 obj["hash"] = Value::createString(url.hash);
+
+                url.clear();
             
-                obj["isSafe"] = createFunction([url](const std::vector<Value>& args) -> Value {
-                    return Value::createBoolean(!is_banned_domain(url.hostname));
+                obj["toString"] = createFunction([href](const std::vector<Value>& args) -> Value {
+                    return Value::createString(href);
+                }, "URL.toString");
+                obj["isSafe"] = createFunction([hostname](const std::vector<Value>& args) -> Value {
+                    return Value::createBoolean(!is_banned_domain(hostname));
                 }, "URL.isSafe");
             
                 Value result = Value::createJsonObject(obj);
@@ -7369,7 +7376,7 @@ Value Parser::applyCPPTypeDeclaration(const Value value, const std::string& cppt
                             result = doubleDot(parent, result);
                             break;
                         default:
-                            throw std::runtime_error("Constructor \"" + extend.isVariable ? extend.variable : extend.name + "\" returned a non-object value.");
+                            throw std::runtime_error("Constructor \"" + std::string(extend.isVariable ? extend.variable : extend.name) + "\" returned a non-object value.");
                     }
                     break;
                 }

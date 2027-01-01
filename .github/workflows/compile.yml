@@ -121,6 +121,10 @@ jobs:
             ${{ runner.os }}-icu-static-
       - name: Configure APT mirror
         uses: vegardit/fast-apt-mirror.sh@v1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Build
         run: bash linux/compile.sh "-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/install_root"
       - name: Upload CLI
@@ -254,6 +258,17 @@ jobs:
           Invoke-WebRequest -Uri "https://github.com/justc-lang/Windows-WindowLib/releases/latest/download/justcwl.lib" -OutFile "justcwl.lib"
           New-Item -ItemType Directory -Force -Path WindowLib
           Invoke-WebRequest -Uri "https://github.com/justc-lang/Windows-WindowLib/releases/latest/download/IWindow.h" -OutFile "WindowLib\IWindow.h"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Banned domains list
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://registry.justc.is-a.dev/domains/banned.json" -OutFile "domains.json"
+          node scripts/domains.js core/list/domains.hpp domains.json
       
       - name: Configure CMake with Ninja + MSVC
         shell: pwsh

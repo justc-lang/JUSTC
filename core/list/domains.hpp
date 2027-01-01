@@ -32,7 +32,7 @@ SOFTWARE.
 #include <string_view>
 
 inline constexpr std::array<std::string_view, 1> banned_domains = {
-    "example.com" // this is getting replaced before compilation in javascript/compile.sh
+    "example.com" // this is getting replaced before compilation in scripts/domains.js
 };
 
 inline constexpr int compare_domain(std::string_view a, std::string_view b) {
