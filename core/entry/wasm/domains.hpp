@@ -33,7 +33,7 @@ SOFTWARE.
 
 inline constexpr std::array<std::string_view, 1> banned_domains = {
     "example.com" // this is getting replaced before compilation in javascript/compile.sh
-}
+};
 
 inline constexpr int compare_domain(std::string_view a, std::string_view b) {
     const auto lower = [](unsigned char c) constexpr -> unsigned char {
