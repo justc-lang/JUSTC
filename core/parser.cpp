@@ -989,6 +989,8 @@ Parser::Parser(
         }
     }
 
+    if (std::string_view(JUSTC_VERSION) != JUSTC_VERSION_STRING) throw std::runtime_error("Compromised environment.");
+
     // built-in type methods
 
     typeMethods[DataType::JUSTC_OBJECT] = {
