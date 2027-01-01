@@ -320,7 +320,8 @@ COMMON_FLAGS="-s EXPORTED_FUNCTIONS=[\"_malloc\",\"_free\",\"_registerFunction\"
 \"_has_luau\",\"_internal_luau_eval\",\"_internal_luau_comp\",\"_internal_zlib_comp\",\"_internal_zlib_dcmp\",\"_internal_gzip_comp\",\"_internal_gzip_dcmp\",\"_internal_bzip2_comp\",\
 \"_internal_bzip2_dcmp\",\"_internal_lzma_comp\",\"_internal_lzma_dcmp\",\"_internal_zstd_comp\",\"_internal_zstd_dcmp\",\"_internal_lz4_comp\",\"_internal_lz4_dcmp\",\
 \"_internal_snappy_comp\",\"_internal_snappy_dcmp\",\"_internal_deflate_comp\",\"_internal_deflate_dcmp\"] \
--s EXPORTED_RUNTIME_METHODS=[\"ccall\",\"cwrap\",\"addFunction\",\"removeFunction\",\"UTF8ToString\",\"stringToUTF8\",\"setValue\",\"getValue\",\"HEAPU8\",\"HEAP32\",\"HEAP16\",\"HEAP8\"] \
+-s EXPORTED_RUNTIME_METHODS=[\"ccall\",\"cwrap\",\"addFunction\",\"removeFunction\",\"UTF8ToString\",\"stringToUTF8\",\"setValue\",\"getValue\",\"HEAPU8\",\"HEAP32\",\"HEAP16\",\
+\"HEAP8\",\"stringToNewUTF8\"] \
 -s MODULARIZE=1 \
 -s EXPORT_ALL=1 \
 -s ALLOW_MEMORY_GROWTH=1 \
