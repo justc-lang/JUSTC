@@ -534,10 +534,10 @@ jobs:
       - name: Copy LICENSE, README.md, workflow.yml
         if: github.event_name != 'schedule'
         run: |
-          cp LICENSE javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/LICENSE && \
-          cp README.md javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/README.md && \
-          mkdir -p javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/.github/workflows && \
-          cp javascript/workflow.yml javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/.github/workflows/publish.yml
+          cp LICENSE javascript_output/${{ steps.compile.outputs.dirpath }}/LICENSE && \
+          cp README.md javascript_output/${{ steps.compile.outputs.dirpath }}/README.md && \
+          mkdir -p javascript_output/${{ steps.compile.outputs.dirpath }}/.github/workflows && \
+          cp javascript/workflow.yml javascript_output/${{ steps.compile.outputs.dirpath }}/.github/workflows/publish.yml
       - name: Compress with Just an Ultimate Site Tool
         if: github.event_name != 'schedule'
         uses: js-just/_just@main
@@ -551,7 +551,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: justc-javascript-wasm
-          path: javascript_output/${{ needs.determine-dirpath.outputs.dirpath }}/
+          path: javascript_output/${{ steps.compile.outputs.dirpath }}/
           retention-days: 1
 
   test-nodejs:
@@ -564,7 +564,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: justc-javascript-wasm
-          path: javascript_output/${{ needs.determine-dirpath.outputs.dirpath }}/
+          path: javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
@@ -581,7 +581,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: justc-javascript-wasm
-          path: javascript_output/${{ needs.determine-dirpath.outputs.dirpath }}/
+          path: javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/
       - name: Cleanup
         run: rm -f javascript_output/$OUTPUT_DIR/test.js && rm -rf javascript/JUSTC
         env:
