@@ -715,7 +715,7 @@ cp README.md $JSOUT_DIR/README.md
 printf "#!/usr/bin/env node\n\n%s" "$(cat $JSOUT_DIR/cli.js)" > temp.js && mv temp.js "$JSOUT_DIR/cli.js"
 
 mkdir -p $JSOUT_DIR/.github/workflows
-mv javascript/workflow.yml $JSOUT_DIR/.github/workflows/publish.yml
+cp javascript/workflow.yml $JSOUT_DIR/.github/workflows/publish.yml
 
 for FILE in $JSOUT_DIR/*; do
     echo "::debug::$FILE"
