@@ -6198,9 +6198,9 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 obj["toString"] = createFunction([href](const std::vector<Value>& args) -> Value {
                     return Value::createString(href);
                 }, "URL.toString");
-                obj["isSafe"] = createFunction([hostname](const std::vector<Value>& args) -> Value {
-                    return Value::createBoolean(!is_banned_domain(hostname));
-                }, "URL.isSafe");
+                obj["isBannedDomain"] = createFunction([hostname](const std::vector<Value>& args) -> Value {
+                    return Value::createBoolean(is_banned_domain(hostname));
+                }, "URL.isBannedDomain");
             
                 Value result = Value::createJsonObject(obj);
                 result.name = "URL";
