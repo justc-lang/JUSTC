@@ -27,8 +27,10 @@ SOFTWARE.
 #ifndef VERSION_H
 #define VERSION_H
 
+#define JUSTC_VERSION_STRING "0.4.1"
+
 #include <string>
 
-static const std::string JUSTC_VERSION = "0.4.1";
+static const std::string JUSTC_VERSION = JUSTC_VERSION_STRING;
 
 #endif

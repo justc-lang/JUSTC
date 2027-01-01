@@ -106,6 +106,26 @@ __asm__(
 #include "../lang/luau.hpp"
 #include "../built-in/compression/compression.hpp"
 #include <stdexcept>
+#include <string_view>
+#include "wasm/domains.hpp"
+
+static constexpr std::array<std::string_view, 8> trusted_sources = {
+    "https://just.js.org/justc/dev/justc.js",
+    "https://just.js.org/justc/v" JUSTC_VERSION_STRING "/justc.js",
+    "https://justc.is-a.dev/dev/justc.js",
+    "https://justc.is-a.dev/v" JUSTC_VERSION_STRING "/justc.js",
+    "https://unpkg.com/justc",
+    "https://unpkg.com/justc@" JUSTC_VERSION_STRING,
+    "https://unpkg.com/justc/index.js",
+    "https://unpkg.com/justc@" JUSTC_VERSION_STRING "/index.js",
+};
+bool is_trusted_source(const std::string_view src) {
+    return std::find(
+        trusted_sources.begin(),
+        trusted_sources.end(),
+        src
+    ) != trusted_sources.end();
+}
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -768,9 +788,9 @@ int has_luau(const char* src, const char* loc, const char* ptc, const bool b, co
     #ifdef __EMSCRIPTEN__
         #ifdef __JUSTC_WEB__
             if (b) {
+                if (!is_trusted_source(src)) env_error("Untrusted source.");
+                if (is_banned_domain(loc)) env_error("Banned domain.");
                 if (std::string_view(ptc) != "https") env_error("Unsafe protocol.");
-                console_error(src);
-                console_error(loc);
                 if (d && std::string_view(loc) != "just.js.org") env_error("Compromised environment.");
             } else env_error("Expected browser environment" + std::string(n ? ", got Node.js environment." : "."));
         #else
