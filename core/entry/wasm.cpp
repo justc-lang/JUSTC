@@ -146,7 +146,7 @@ void throw_error(const std::string& error) {
 
 EM_JS(void, browser_error, (const char* what), {
     console.error(
-        "%c JUSTC %c Error: " + UTF8ToString(what) + " ",
+        "%c JUSTC Error: %c " + UTF8ToString(what) + " ",
         "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
         "background: #4b1e1e; color: #ec9595; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;"
     );
