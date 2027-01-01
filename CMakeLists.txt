@@ -30,6 +30,7 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     add_compile_options(/MT$<$<CONFIG:Debug>:d>)
     add_compile_definitions(NOMINMAX)
+    add_compile_options(/constexpr:steps10000000)
 endif()
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
