@@ -183,6 +183,7 @@ UUIDv4::UUIDGenerator<std::mt19937_64> uuidGenerator;
 #include "lang/json.hpp"
 #include "serializer/json.hpp"
 #include "list/domains.hpp"
+#include "url.hpp"
 
 /* 
  * 32-bit FNV-1a hash conforming to IETF RFC 9923
@@ -6174,6 +6175,31 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 return Value::createNull();
             }
 
+            case "URL"_h: {
+                URL url(args[0].toString());
+                if (!url) throw std::runtime_error("Invalid URL");
+                std::unordered_map<std::string, Value> obj;
+
+                obj["href"] = Value::createString(url.href);
+                obj["origin"] = Value::createString(url.origin);
+                obj["protocol"] = Value::createString(url.protocol);
+                obj["username"] = Value::createString(url.username);
+                obj["password"] = Value::createString(url.password);
+                obj["hostname"] = Value::createString(url.hostname);
+                obj["port"] = Value::createString(url.port);
+                obj["pathname"] = Value::createString(url.pathname);
+                obj["search"] = Value::createString(url.search);
+                obj["hash"] = Value::createString(url.hash);
+            
+                obj["isSafe"] = createFunction([url](const std::vector<Value>& args) -> Value {
+                    return Value::createBoolean(!is_banned_domain(url.hostname));
+                }, "URL.isSafe");
+            
+                Value result = Value::createJsonObject(obj);
+                result.name = "URL";
+                return result;
+            }
+
             default: break;
         }
     } catch (const std::exception& e) {
@@ -10379,6 +10405,7 @@ void Parser::builtinClasses() {
         BIM["Window"] = builtinClass("Window");
         BIM["Promise"] = builtinClass("Promise");
         BIM["Error"] = builtinClass("Error");
+        BIM["URL"] = builtinClass("URL");
         setBIM(BIM);
         setBIC(true);
     } else {
@@ -10386,6 +10413,7 @@ void Parser::builtinClasses() {
         fromBIM(BIM, "Window");
         fromBIM(BIM, "Promise");
         fromBIM(BIM, "Error");
+        fromBIM(BIM, "URL");
     }
 }
 void Parser::fromBIM(const std::unordered_map<std::string, uint64_t>& BIM, const std::string& name) {

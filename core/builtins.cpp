@@ -39,7 +39,7 @@ const std::vector<std::string> builtinfunctions = {
     "Hexadecimal", "typeid", "typeof", "echo",
     "Number", "file", "size", "config", "Window",
     "Element::render", "hash", "system.env", "Promise",
-    "free", "Error",
+    "free", "Error", "URL",
 
     "JUSTC", "JUSTC.version", "JUSTC.parse", 
     "JUSTC.execute", "JUSTC.stringify",
