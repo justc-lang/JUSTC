@@ -26,7 +26,7 @@ SOFTWARE.
 
 const [file, array] = process.argv.slice(2);
 const fs = require('fs');
-const parsed = JSON.parse(fs.readFileSync(array, "utf8"));
+const parsed = [ ...new Set(JSON.parse(fs.readFileSync(array, "utf8")))].sort();
 
 if (!Array.isArray(parsed)) console.log("::error:: Got non-array input");
 else try {
