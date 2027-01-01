@@ -107,7 +107,7 @@ __asm__(
 #include "../built-in/compression/compression.hpp"
 #include <stdexcept>
 #include <string_view>
-#include "wasm/domains.hpp"
+#include "../misc/domains.hpp"
 
 static constexpr std::array<std::string_view, 8> trusted_sources = {
     "https://just.js.org/justc/dev/justc.js",

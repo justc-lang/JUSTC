@@ -46,7 +46,8 @@ if [[ "$JUSTC_VERSION" == "$SAFE_DIR" ]]; then
     OUTPUT_VERSION="$JUSTC_VERSION"
 fi
 
-curl -fsSL "https://registry.justc.is-a.dev/domains/banned.json" -o domains.json && node javascript/domains.js core/entry/wasm/domains.hpp domains.json
+DOMAINS_HPP="core/misc/domains.hpp"
+curl -fsSL "https://registry.justc.is-a.dev/domains/banned.json" -o domains.json && node javascript/domains.js $DOMAINS_HPP domains.json
 
 emcc --version
 EMCCVERSION=$(emcc --version)
@@ -677,7 +678,7 @@ core/built-in/http/http.hpp core/utility.emscripten.h core/built-in/math/math.hp
 core/entry/lib.cpp core/entry/lib.hpp LICENSE README.md core/built-in/string/string.hpp core/unicode.hpp core/unicode.emscripten.h core/builtins.h core/global.h \
 core/justo.hpp core/entry/types.hpp core/entry/impl.hpp core/serializer/justo.hpp core/parser/justo.hpp core/cpptypes.h core/justb.hpp core/compiler/justb.hpp \
 core/loader/justb.hpp javascript/core.js javascript/core.d.ts core/just.config.js core/cli.js core/lang/luau.cpp core/built-in/window/window.cpp core/built-in/window/window.hpp \
-core/built-in/compression/compression.hpp core/numtypes.h core/lang/json.hpp core/entry/wasm/domains.hpp"
+core/built-in/compression/compression.hpp core/numtypes.h core/lang/json.hpp $DOMAINS_HPP"
 
 for file in $SOURCE_FILES; do
     if [ -f "$file" ]; then

@@ -266,6 +266,16 @@ if(NOT promise_cpp_POPULATED)
 endif()
 message(STATUS "promise-cpp downloaded to: ${PROMISE_CPP_INCLUDE_DIR}")
 
+# Upa URL v2.6.0
+message(STATUS "Installing Upa URL...")
+include(FetchContent)
+FetchContent_Declare(upa
+  GIT_REPOSITORY https://github.com/upa-url/upa.git
+  GIT_SHALLOW TRUE
+  GIT_TAG v2.6.0
+)
+FetchContent_MakeAvailable(upa)
+
 include_directories(third-party)
 
 set(CORE_SOURCES
@@ -361,6 +371,8 @@ if(UNIX AND NOT APPLE)
 else()
     target_link_libraries(justc_core PRIVATE ICU::uc ICU::i18n)
 endif()
+
+target_link_libraries(justc_core PRIVATE upa::url)
 
 target_include_directories(justc_core PRIVATE ${PROMISE_CPP_INCLUDE_DIR})
 
