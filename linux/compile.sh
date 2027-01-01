@@ -89,7 +89,7 @@ cd "$SAVEDPWD"
 
 mkdir -p build
 cd build
-cmake .. $OPTIONS -DCMAKE_EXE_LINKER_FLAGS="-lquadmath" -DCMAKE_SHARED_LINKER_FLAGS="-lquadmath"
+cmake .. $OPTIONS -DCMAKE_EXE_LINKER_FLAGS="-lquadmath" -DCMAKE_SHARED_LINKER_FLAGS="-lquadmath" -fconstexpr-ops-limit=10000000
 make -j$(nproc)
 
 sudo make install
