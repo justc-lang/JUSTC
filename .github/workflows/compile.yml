@@ -531,9 +531,13 @@ jobs:
           OUTPUT_DIR: ${{ needs.determine-dirpath.outputs.dirpath }}
         run: bash javascript/compile.sh "${{ needs.determine-dirpath.outputs.dirpath }}" "${{ github.event_name }}"
         id: compile
-      - name: Copy LICENSE and README.md
+      - name: Copy LICENSE, README.md, workflow.yml
         if: github.event_name != 'schedule'
-        run: cp LICENSE javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/LICENSE && cp README.md javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/README.md
+        run: |
+          cp LICENSE javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/LICENSE && \
+          cp README.md javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/README.md && \
+          mkdir -p javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/.github/workflows && \
+          cp javascript/workflow.yml javascript_output/${{ needs.compile-wasm.outputs.dirpath }}/.github/workflows/publish.yml
       - name: Compress with Just an Ultimate Site Tool
         if: github.event_name != 'schedule'
         uses: js-just/_just@main
