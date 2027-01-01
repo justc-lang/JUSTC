@@ -46,7 +46,7 @@ if [[ "$JUSTC_VERSION" == "$SAFE_DIR" ]]; then
     OUTPUT_VERSION="$JUSTC_VERSION"
 fi
 
-DOMAINS_HPP="core/misc/domains.hpp"
+DOMAINS_HPP="core/list/domains.hpp"
 curl -fsSL "https://registry.justc.is-a.dev/domains/banned.json" -o domains.json && node javascript/domains.js $DOMAINS_HPP domains.json
 
 emcc --version
