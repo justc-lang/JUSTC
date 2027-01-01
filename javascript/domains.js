@@ -31,7 +31,6 @@ const parsed = [...new Set(JSON.parse(fs.readFileSync(array, "utf8")))].sort();
 if (!Array.isArray(parsed)) console.log("::error:: Got non-array input");
 else try {
     const original = fs.readFileSync(file, "utf8");
-    console.log(original);
 
     const modified = original.replace(
         "inline constexpr std::array<std::string_view, 1> banned_domains = {",
@@ -40,11 +39,11 @@ else try {
         `    "example.com" // this is getting replaced before compilation in javascript/compile.sh`,
         `    "${parsed.join('",\n    "')}"`
     );
-    console.log(modified);
 
     const tmp = `${file}.tmp`;
     fs.writeFileSync(tmp, modified, 'utf8');
     fs.renameSync(tmp, file);
+    console.log(`::notice::${parsed.length}`);
 } catch (error) {
     console.log('::error::', file, error);
 };

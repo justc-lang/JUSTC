@@ -366,7 +366,8 @@ $OPENSSL_FLAGS \
 -Wl,--keep-section=copyright \
 -Wl,--keep-section=version \
 -Wl,--keep-section=sourceMappingURL \
--sEMIT_PRODUCERS_SECTION=0"
+-sEMIT_PRODUCERS_SECTION=0 \
+-fconstexpr-steps=10000000"
 
 echo "::group::common_flags"
 echo $COMMON_FLAGS
