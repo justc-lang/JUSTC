@@ -42,7 +42,7 @@ const monacoJUSTClang = {
             "float256", "float512", "float1024", "float16", 
             "bfloat16",
 
-            "Window", "Promise", "Error",
+            "Window", "Promise", "Error", "URL",
         ],
 
         operators: [
