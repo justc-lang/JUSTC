@@ -73,7 +73,7 @@ SOFTWARE.
             }
         } catch (error) {
             console.error(
-                "%c JUSTC Error: Invalid URL: %c " + error + " ",
+                "%c JUSTC Error: %c Invalid URL: " + error + " ",
                 "background: #6e3bf3; color: #fff; padding: 2px 5px; font-size: 10px; border-radius: 5px 0px 0px 5px;",
                 "background: #4b1e1e; color: #ec9595; padding: 2px 5px; font-size: 10px; border-radius: 0px 5px 5px 0px;"
             );
