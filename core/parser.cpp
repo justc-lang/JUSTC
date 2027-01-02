@@ -4160,7 +4160,7 @@ Value Parser::onExecDisabled(size_t startPos, std::string name) {
 
     Value result;
     result.type = DataType::ERROR;
-    result.string_value = "HTTP requests are disabled";
+    result.string_value = "Running lexer and parser only - Cannot execute function \"" + name + "\"";
     result.name = "<" + name + ">";
     return result;
 }
@@ -4181,14 +4181,17 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
         funcName = std::get<std::string>(funcName_);
         hashed = hash_fnv1a(funcName);
         isFunc = isBuiltinFunction(funcName);
+    } else if (std::holds_alternative<uint64_t>(funcName_)) {
+        funcName = Utility::uint64ToHexString(std::get<uint64_t>(funcName_));
     }
 
     if (!doExecute) {
         return onExecDisabled(startPos, funcName);
     }
     
-    if (isFunctionId(funcName)) {
-        uint64_t funcId = extractFunctionId(funcName);
+    bool isFuncID = isFunctionId(funcName);
+    if (isFuncID || std::holds_alternative<uint64_t>(funcName_)) {
+        uint64_t funcId = isFuncID ? extractFunctionId(funcName) : std::get<uint64_t>(funcName_);
         try {
             auto func = ::getFunction(funcId, Utility::uint64ToHexString(funcId));
             return func(args);
@@ -8473,7 +8476,13 @@ Value Parser::callFunction(const Value& function, const std::vector<Value>& args
     } else if (function.native) {
         if (function.type == DataType::LAZY) return evaluateLazy(function, args, startPos);
         else if (function.type == DataType::DYNAMIC) return executeFunction(function.string_value, args, startPos);
-        else if (static_cast<bool>(function.numeric_data)) return executeFunction(function.getNumericValue<uint32_t>(), args, startPos);
+        else if (static_cast<bool>(function.numeric_data)) {
+            switch (function.getNumericType()) {
+                case NumericType::UINT32: return executeFunction(function.getNumericValue<uint32_t>(), args, startPos); // standard library call via hash
+                case NumericType::UINT64: return executeFunction(function.getNumericValue<uint64_t>(), args, startPos); // user function call
+                default: throw std::runtime_error("Invalid function value at " + Utility::position(startPos, input));
+            }
+        }
         else return executeFunction(function.name, args, startPos);
     }
 
@@ -9137,6 +9146,9 @@ Value Parser::parseObjectPropertyAccess(bool doExecute, bool set) {
                     numberToValue(static_cast<double>(index + 1))
                 }, currentToken().start);
             }
+            if (canCall(currentValue.type) && match("(")) {
+                return callFunction(currentValue, parseArguments(doExecute), currentToken().start, doExecute);
+            }
         }
         throw std::runtime_error(error + " at " + Utility::position(currentToken().start, input));
     };
@@ -9166,7 +9178,7 @@ Value Parser::parseObjectPropertyAccess(bool doExecute, bool set) {
 
         Value func = accessProperty(currentValue, funcName).first;
 
-        if (func.type == DataType::FUNCTION) { // user function
+        if (canCall(func.type)) { // user function
             return callFunction(func, parseArguments(doExecute), currentToken().start, doExecute);
         } else { // built-in function
             return executeFunction(funcName, parseArguments(doExecute), currentToken().start);
@@ -10452,7 +10464,7 @@ void Parser::clearUserFunctions_() {
 Value Parser::createFunction(std::function<Value(const std::vector<Value>&)> func, const std::string& name) {
     uint64_t id = registerUserFunction(func);
     
-    Value result;
+    Value result = Value::createNumberWithType(id, NumericType::UINT64);
     result.type = DataType::FUNCTION;
     result.name = name.empty() ? FUNCTION_PREFIX + Utility::uint64ToHexString(id) : name;
     result.string_value = "[native code]";

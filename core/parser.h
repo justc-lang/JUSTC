@@ -1075,7 +1075,7 @@ struct StringPart {
     StringPart(bool lit, const std::string& cont) : isLiteral(lit), content(cont) {}
 };
 
-using builtinFunction = std::variant<uint32_t, std::string>;
+using builtinFunction = std::variant<uint32_t, uint64_t, std::string>;
 
 class Parser {
 private:
